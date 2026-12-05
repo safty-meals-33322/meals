@@ -378,6 +378,7 @@ function setLang(l){
   try{localStorage.setItem('mlang',l)}catch(e){}
   applyStatic();
   if(S.user){renderApp()}else{renderLogin()}
+  if(S.invId&&!$('#invoiceWrap').hidden)openInvoice(S.invId);
 }
 applyStatic();
 
@@ -714,6 +715,7 @@ function invRef(s){
 function openInvoice(id){
   const s=(S.settlements||[]).filter(x=>x&&x.id===id)[0];
   if(!s){toast(L('الفاتورة مش موجودة','Invoice not found'));return}
+  S.invId=id;
   const kindLbl=s.kind==='staff'?L('وجبات الموظفين','Staff meals'):L('وجبات المقاول','Contractor meals');
   const pr=s.prices||{};
   const cnt={breakfast:+s.b||0,lunch:+s.l||0,dinner:+s.d||0};
@@ -738,7 +740,7 @@ function openInvoice(id){
   $('#invoiceWrap').hidden=false;
   document.body.style.overflow='hidden';
 }
-function closeInvoice(){$('#invoiceWrap').hidden=true;document.body.style.overflow=''}
+function closeInvoice(){$('#invoiceWrap').hidden=true;document.body.style.overflow='';S.invId=null}
 
 function renderCounts(){
   const r=rec(S.date),lk=dayLocked('staff',S.date);

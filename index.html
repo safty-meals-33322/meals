@@ -155,7 +155,7 @@ button{font:inherit}
 .srow .d{color:var(--muted)}
 .srow .amt{color:var(--accent);font-weight:800;font-variant-numeric:tabular-nums}
 .empty{font-size:13px;color:var(--muted);padding:6px 0}
-.sgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .sgrid .field{margin:0}
 .sgrid select,.sgrid input{height:42px;width:100%}
 .prev{font-size:13px;margin:12px 0;color:var(--muted);line-height:1.9}
@@ -195,6 +195,10 @@ button{font:inherit}
 #invoice .ilogo{height:52px;width:auto;display:block;background:#fff;border-radius:8px;padding:5px 9px;border:1px solid #dfe6ec;flex:none}
 #invoice .iname strong{display:block;font-size:15.5px;line-height:1.5;color:#14202b;font-weight:800}
 #invoice .iname span{display:block;font-size:12px;color:#5b6b7a;letter-spacing:1.2px;font-weight:600}
+#invoice .irest{font-size:13px;color:#41525f;margin:10px 0 0;padding:0}
+#invoice .irest span{color:#5b6b7a;font-size:11.5px}
+#restList .urow input{flex:1;height:38px;min-width:0;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);padding:0 10px;font:inherit}
+#restList .urow .btn{width:auto;margin:0;flex:none}
 #invoice h1.ititle{font-size:17px;margin:14px 0 12px;color:#0c4470;font-weight:800}
 #invoice .imeta{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:12px;margin:0 0 14px;font-size:13.5px}
 #invoice .imeta div span{display:block;font-size:11.5px;color:#5b6b7a;margin-bottom:2px}
@@ -302,6 +306,16 @@ button{font:inherit}
         <button class="btn primary" id="uAdd" data-en="Add">إضافة</button>
       </div>
     </div>
+
+    <div class="users" id="restCard" hidden>
+      <h2 data-en="Restaurants">المطاعم</h2>
+      <p class="hint" data-en="Add the restaurants you settle with. You pick one when you mark a period as paid, and it shows on the invoice.">ضيف المطاعم اللي بتسدد معاها. بتختار واحد وقت السداد، وبيظهر على الفاتورة.</p>
+      <div id="restList"></div>
+      <div class="ugrid">
+        <div class="field"><label for="restNew" data-en="New restaurant">مطعم جديد</label><input id="restNew" autocomplete="off"></div>
+        <button class="btn primary" id="restAdd" data-en="Add">إضافة</button>
+      </div>
+    </div>
     </div><!-- /panelStaff -->
 
     <div id="panelContractor" hidden>
@@ -341,6 +355,7 @@ button{font:inherit}
               <select id="stKind"><option value="staff" data-en="Staff">الموظفين</option><option value="contractor" data-en="Contractor">المقاول</option></select></div>
             <div class="field"><label for="stFrom" data-en="From">من تاريخ</label><input type="date" id="stFrom"></div>
             <div class="field"><label for="stTo" data-en="To">إلى تاريخ</label><input type="date" id="stTo"></div>
+            <div class="field"><label for="stRest" data-en="Restaurant">المطعم</label><select id="stRest"></select></div>
           </div>
           <p class="prev" id="stPrev"></p>
           <button class="btn primary" id="stGo" data-en="Mark as paid">تم السداد</button>
@@ -435,7 +450,7 @@ const K=[
 const CUR=()=>LANG==='en'?'SAR':'ر.س';
 
 /* ================= state ================= */
-const S={user:null,users:null,meals:{},cmeals:{},prices:{breakfast:0,lunch:0,dinner:0},cprices:{breakfast:0,lunch:0,dinner:0},settlements:[],date:todayStr()};
+const S={user:null,users:null,meals:{},cmeals:{},prices:{breakfast:0,lunch:0,dinner:0},cprices:{breakfast:0,lunch:0,dinner:0},settlements:[],restaurants:[],date:todayStr()};
 
 /* ================= storage: shared online database (Supabase) ================= */
 const SB_URL='https://fvyslgkikgkuvuqpuuhd.supabase.co',SB_KEY='sb_publishable_cLLCxoru5p5DfXjzP6cohQ_qgsnUX2r';
@@ -462,8 +477,9 @@ function applyData(j,force){
   S.prices=Object.assign({breakfast:0,lunch:0,dinner:0},j.prices||{});
   S.cprices=Object.assign({breakfast:0,lunch:0,dinner:0},j.cprices||{});
   S.settlements=j.settlements||[];
+  S.restaurants=(j.restaurants&&j.restaurants.items)||[];
   if($('#app').hidden)renderApp();
-  else{paint();renderHist();paintC();renderCounts();renderC();renderPrices();updatePriceHint();updateCPriceHint();renderUsers();renderSaveBars();renderSettle()}
+  else{paint();renderHist();paintC();renderCounts();renderC();renderPrices();updatePriceHint();updateCPriceHint();renderUsers();renderRestaurants();renderSaveBars();renderSettle()}
 }
 async function pull(force){
   if(!TOKEN)return;
@@ -542,7 +558,7 @@ function renderApp(){
   $('#whoAmI').textContent=L('مسجل: ','Signed in: ')+S.user.u;
   $('#dateLabel').textContent=fmtDay(S.date);
   $('#datePick').value=S.date;
-  renderCounts();renderHist();renderUsers();renderPrices();updatePriceHint();renderC();renderSaveBars();renderSettle();
+  renderCounts();renderHist();renderUsers();renderRestaurants();renderPrices();updatePriceHint();renderC();renderSaveBars();renderSettle();
 }
 /* ================= saved days, settlements, invoice ================= */
 function activeSettles(kind){return (S.settlements||[]).filter(s=>s&&s.kind===kind&&!s.undone)}
@@ -570,6 +586,50 @@ function fmtWhen(iso){
   return d.toLocaleDateString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric'})+' · '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 }
 function histUnpaid(){let t=0;histDays().forEach(d=>{if(!settleFor('staff',d))t+=dayCost(rec(d))});return t}
+function renderRestaurants(){
+  const card=$('#restCard');if(!card)return;
+  card.hidden=!isAdmin();
+  if(!isAdmin())return;
+  const box=$('#restList');if(!box)return;
+  if(box.contains(document.activeElement))return;
+  const list=S.restaurants||[];
+  box.innerHTML=list.length?list.map(r=>'<div class="urow"><input class="rname" data-rid="'+esc(r.id)+'" value="'+esc(r.n)+'" aria-label="'+L('اسم المطعم','Restaurant name')+'"><button class="btn sm" data-rdel="'+esc(r.id)+'">'+L('حذف','Delete')+'</button></div>').join('')
+    :'<div class="urow"><span class="tag">'+L('لا يوجد مطاعم بعد','No restaurants yet')+'</span></div>';
+}
+async function saveRestaurants(list,msg){
+  if(!S.user||!DB)return;
+  const prev=S.restaurants;
+  S.restaurants=list;renderRestaurants();renderSettle();
+  try{
+    await DB.doc('settings/restaurants').set({items:list,updatedBy:S.user.u,updatedAt:new Date().toISOString()});
+    if(msg)toast(msg);
+  }catch(e){
+    S.restaurants=prev;renderRestaurants();renderSettle();
+    toast(L('تعذر الحفظ، جرب تاني','Could not save, try again'));
+  }
+}
+function addRestaurant(){
+  const el=$('#restNew');if(!el||!isAdmin())return;
+  const n=el.value.trim();
+  if(!n){toast(L('اكتب اسم المطعم','Type the restaurant name'));return}
+  const list=(S.restaurants||[]).slice();
+  if(list.some(r=>r.n===n)){toast(L('المطعم ده موجود بالفعل','That restaurant already exists'));return}
+  list.push({id:'r'+Date.now().toString(36),n:n});
+  el.value='';
+  saveRestaurants(list,L('تمت إضافة المطعم','Restaurant added'));
+}
+function fillRestPicker(){
+  const el=$('#stRest');if(!el)return;
+  if(document.activeElement===el)return;
+  const list=S.restaurants||[];
+  const sig=LANG+'|'+list.map(r=>r.n).join('\u0001');
+  const cur=el.value;
+  if(el.dataset.sig===sig){if(cur&&list.some(r=>r.n===cur))return}
+  el.dataset.sig=sig;
+  el.innerHTML='<option value="">'+L('بدون مطعم','No restaurant')+'</option>'+list.map(r=>'<option value="'+esc(r.n)+'">'+esc(r.n)+'</option>').join('');
+  if(cur&&list.some(r=>r.n===cur))el.value=cur;
+  else if(list.length===1)el.value=list[0].n;
+}
 function renderSaveBar(kind){
   const el=$(kind==='staff'?'#saveBar':'#cSaveBar');if(!el)return;
   const d=S.date,r=dayRec(kind,d),st=settleFor(kind,d);
@@ -660,6 +720,7 @@ function renderSettle(){
     el.innerHTML=h;
   });
   const f=$('#settleForm');if(f)f.hidden=!isAdmin();
+  fillRestPicker();
   renderSettlePreview();
   const box=$('#settleList');if(!box)return;
   const list=(S.settlements||[]).slice().sort((a,b)=>String(b.paidAt||'').localeCompare(String(a.paidAt||'')));
@@ -671,7 +732,7 @@ function renderSettle(){
       : L('تم السداد ','Paid ')+fmtWhen(s.paidAt)+' — '+esc(s.paidBy||'');
     return '<div class="strow'+(s.undone?' undone':'')+'">'+
       '<div class="top"><span class="per">'+kindLbl+' · '+fmtShort(s.from)+' → '+fmtShort(s.to)+'</span><span class="amt">'+fmtMoney(s.amount)+' '+CUR()+'</span></div>'+
-      '<div class="meta">'+meta+' · '+L('فطار/غداء/عشاء: ','B/L/D: ')+(+s.b||0)+'/'+(+s.l||0)+'/'+(+s.d||0)+' · '+L('أيام: ','Days: ')+(+s.days||0)+'</div>'+
+      '<div class="meta">'+meta+(s.restaurant?' · '+esc(s.restaurant):'')+' · '+L('فطار/غداء/عشاء: ','B/L/D: ')+(+s.b||0)+'/'+(+s.l||0)+'/'+(+s.d||0)+' · '+L('أيام: ','Days: ')+(+s.days||0)+'</div>'+
       '<div class="acts"><button class="btn sm" data-inv="'+esc(s.id)+'">'+L('الفاتورة','Invoice')+'</button>'+
       (isAdmin()&&!s.undone?'<button class="btn sm" data-und="'+esc(s.id)+'">'+L('تراجع','Undo')+'</button>':'')+'</div></div>';
   }).join('');
@@ -704,7 +765,8 @@ async function doSettle(){
   const kindLbl=kind==='staff'?L('الموظفين','staff'):L('المقاول','contractor');
   if(!confirm(L('تسجيل سداد '+kindLbl+' من '+from+' إلى '+to+' بمبلغ '+fmtMoney(c.amt)+' '+CUR()+'؟','Mark '+kindLbl+' from '+from+' to '+to+' as paid for '+fmtMoney(c.amt)+' '+CUR()+'?')))return;
   try{
-    const out=await rpc('app_settle',{p_token:TOKEN,p_kind:kind,p_from:from,p_to:to});
+    const rest=$('#stRest')?$('#stRest').value:'';
+    const out=await rpc('app_settle',{p_token:TOKEN,p_kind:kind,p_from:from,p_to:to,p_restaurant:rest});
     await pull(true);
     toast(L('تم تسجيل السداد','Settlement recorded'));
     if(out&&out.id)openInvoice(out.id);
@@ -749,6 +811,7 @@ function openInvoice(id){
       '<img class="ilogo" alt="ICON" src="'+LOGO+'">'+
       '<div class="iname"><strong>'+esc(compName)+'</strong><span>'+esc(compSub)+'</span></div>'+
     '</div></div>'+
+    (s.restaurant?'<div class="irest"><span>'+L('المطعم: ','Restaurant: ')+'</span>'+esc(s.restaurant)+'</div>':'')+
     '<h1 class="ititle">'+L('فاتورة سداد وجبات','Meals settlement invoice')+'</h1>'+
     '<div class="imeta">'+
       '<div><span>'+L('رقم الفاتورة','Invoice no.')+'</span><b>'+invRef(s)+'</b></div>'+
@@ -971,6 +1034,12 @@ document.addEventListener('click',async e=>{
   if(b){if(b.dataset.c==='1')bumpC(b.dataset.k,+b.dataset.d);else bump(b.dataset.k,+b.dataset.d);return}
   const h=e.target.closest('.hrow');
   if(h&&h.dataset.day){S.date=h.dataset.day;renderApp();return}
+  const rd=e.target.closest('[data-rdel]');
+  if(rd&&isAdmin()){
+    const id=rd.dataset.rdel;
+    saveRestaurants((S.restaurants||[]).filter(x=>x.id!==id),L('تم حذف المطعم','Restaurant removed'));
+    return;
+  }
   const sv=e.target.closest('[data-save]');
   if(sv){saveDay(sv.dataset.save);return}
   const ro=e.target.closest('[data-reopen]');
@@ -987,6 +1056,18 @@ document.addEventListener('click',async e=>{
   }
 });
 
+$('#restAdd').addEventListener('click',addRestaurant);
+$('#restNew').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addRestaurant()}});
+$('#restList').addEventListener('change',e=>{
+  const el=e.target.closest('.rname');if(!el||!isAdmin())return;
+  const id=el.dataset.rid,n=el.value.trim();
+  const list=(S.restaurants||[]).slice();
+  const i=list.findIndex(x=>x.id===id);if(i<0)return;
+  if(!n){el.value=list[i].n;toast(L('اسم المطعم فاضي','The restaurant name is empty'));return}
+  if(list[i].n===n)return;
+  list[i]={id:id,n:n};
+  saveRestaurants(list,L('تم تعديل الاسم','Name updated'));
+});
 $('#stGo').addEventListener('click',doSettle);
 $('#stKind').addEventListener('change',()=>{const f=$('#stFrom'),t=$('#stTo');if(f)f.value='';if(t)t.value='';defRange($('#stKind').value);renderSettlePreview()});
 $('#stFrom').addEventListener('change',renderSettlePreview);

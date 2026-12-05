@@ -188,11 +188,28 @@ button{font:inherit}
 #invoice td.n,#invoice th.n{text-align:end;font-variant-numeric:tabular-nums}
 #invoice tr.tot td{border-top:2px solid #14202b;border-bottom:0;font-weight:800;font-size:15px}
 #invoice .ifoot{margin-top:18px;font-size:12.5px;color:#5b6b7a;border-top:1px dashed #cfd8e0;padding-top:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+#invoice{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#invoice .ihead{display:block;border-bottom:2px solid #14202b;padding-bottom:12px;margin:0 0 12px}
+#invoice .ibrand{display:flex;align-items:center;gap:14px}
+#invoice .ilogo{height:52px;width:auto;display:block;background:#fff;border-radius:8px;padding:5px 9px;border:1px solid #dfe6ec;flex:none}
+#invoice .iname strong{display:block;font-size:15.5px;line-height:1.5;color:#14202b;font-weight:800}
+#invoice .iname span{display:block;font-size:12px;color:#5b6b7a;letter-spacing:1.2px;font-weight:600}
+#invoice h1.ititle{font-size:17px;margin:14px 0 12px;color:#0c4470;font-weight:800}
+#invoice .imeta{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:12px;margin:0 0 14px;font-size:13.5px}
+#invoice .imeta div span{display:block;font-size:11.5px;color:#5b6b7a;margin-bottom:2px}
+#invoice .imeta div b{font-variant-numeric:tabular-nums;letter-spacing:.4px}
+#invoice .ipaid{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#eef3f8;border:1px solid #d7e0ea;border-radius:10px;padding:11px 14px;font-size:14px;margin:0 0 16px;color:#14202b}
+#invoice .ipaid b{font-size:17px;color:#0c4470}
+#invoice .ipaid small{font-size:12px;color:#5b6b7a}
 @media print{
   body{background:#fff !important}
   #login,#app,.no-print,#toast{display:none !important}
   #invoiceWrap{display:block !important;position:static;inset:auto;background:#fff;padding:0;overflow:visible}
-  #invoice{box-shadow:none;border-radius:0;max-width:none;padding:0;font-size:13px}
+  #invoice{box-shadow:none;border-radius:0;max-width:none;padding:0;font-size:12.5px}
+  #invoice .ilogo{height:44px}
+  #invoice .ihead,#invoice .ipaid,#invoice .imeta,#invoice tr{break-inside:avoid;page-break-inside:avoid}
+  #invoice h1.ititle{margin-top:10px}
   @page{size:A4;margin:14mm}
 }
 @media (max-width:360px){.cnt .val{font-size:28px;min-width:46px}.rd{width:46px;height:46px}.head .logo{height:34px}}
@@ -725,14 +742,21 @@ function openInvoice(id){
     const q=cnt[r[0]],p=+pr[r[0]]||0;
     body+='<tr><td>'+r[1]+'</td><td class="n">'+q+'</td><td class="n">'+fmtMoney(p)+'</td><td class="n">'+fmtMoney(q*p)+'</td></tr>';
   });
+  const compName=L('شركة تطوير المباني الجاهزة الصناعية','ICON');
+  const compSub=L('ICON','شركة تطوير المباني الجاهزة الصناعية');
   $('#invoice').innerHTML=
-    '<div class="ihead"><div><h1>'+L('فاتورة سداد وجبات','Meals settlement invoice')+'</h1>'+
-      '<p class="isub">'+L('وجبات يومية','Daily meals')+' — '+esc(kindLbl)+'</p></div>'+
-      '<div class="iref">'+L('رقم الفاتورة','Invoice no.')+'<b>'+invRef(s)+'</b>'+L('تاريخ الإصدار','Issued')+': '+fmtWhen(s.paidAt)+'</div></div>'+
-    '<div class="iinfo">'+
+    '<div class="ihead"><div class="ibrand">'+
+      '<img class="ilogo" alt="ICON" src="'+LOGO+'">'+
+      '<div class="iname"><strong>'+esc(compName)+'</strong><span>'+esc(compSub)+'</span></div>'+
+    '</div></div>'+
+    '<h1 class="ititle">'+L('فاتورة سداد وجبات','Meals settlement invoice')+'</h1>'+
+    '<div class="imeta">'+
+      '<div><span>'+L('رقم الفاتورة','Invoice no.')+'</span><b>'+invRef(s)+'</b></div>'+
+      '<div><span>'+L('تاريخ الإصدار','Issued')+'</span>'+fmtWhen(s.paidAt)+'</div>'+
       '<div><span>'+L('الفترة','Period')+'</span>'+fmtDay(s.from)+' — '+fmtDay(s.to)+'</div>'+
-      '<div><span>'+L('عدد الأيام','Days')+'</span>'+(+s.days||0)+'</div>'+
     '</div>'+
+    '<div class="ipaid"><span>'+L('تم السداد بإجمالي ','Paid in total ')+'<b>'+fmtMoney(s.amount)+' '+CUR()+'</b></span>'+
+      '<small>'+esc(kindLbl)+' · '+(+s.days||0)+' '+L('أيام','days')+'</small></div>'+
     '<table><thead><tr><th>'+L('البيان','Item')+'</th><th class="n">'+L('العدد','Qty')+'</th><th class="n">'+L('سعر الوحدة','Unit price')+'</th><th class="n">'+L('الإجمالي','Total')+'</th></tr></thead><tbody>'+body+
     '<tr class="tot"><td colspan="3">'+L('الإجمالي المستحق','Total due')+'</td><td class="n">'+fmtMoney(s.amount)+' '+CUR()+'</td></tr></tbody></table>'+
     '<div class="ifoot"><span>'+L('تم السداد بواسطة: ','Paid by: ')+esc(s.paidBy||'')+'</span>'+

@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>الوجبات اليومية</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#f1f4f8; --surface:#ffffff; --ink:#0f1c2b; --muted:#566478; --line:#d7dee8;
+  --accent:#0c4470; --accent-ink:#ffffff; --gold:#c9a227; --bad:#c2332b; --ok:#17803c;
+  --font-head:"Cairo","Segoe UI",Tahoma,sans-serif;
+  --font-body:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0c141d; --surface:#142030; --ink:#e6edf5; --muted:#93a4b8; --line:#26384d;
+    --accent:#5ba8e0; --accent-ink:#06182a; color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.6;-webkit-text-size-adjust:100%}
+h1,h2{margin:0;font-family:var(--font-head);line-height:1.3}
+button{font:inherit}
+[hidden]{display:none!important}
+.wrap{max-width:520px;margin:0 auto;padding:14px max(14px,env(safe-area-inset-left,0px)) calc(26px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-right,0px))}
+
+/* ---------- login ---------- */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+#login .box{width:100%;max-width:380px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px 20px;box-shadow:0 10px 30px rgba(15,28,43,.08)}
+#login .lghead{text-align:center;margin-bottom:18px}
+#login .logo{height:52px;width:auto;display:block;margin:0 auto 14px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 12px}
+#login h1{font-size:21px;color:var(--accent)}
+#login .sub{color:var(--muted);font-size:13px;margin:2px 0 0}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.field label{font-size:12px;color:var(--muted);font-weight:500}
+.field input{width:100%;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit}
+.field input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.btn{font-weight:600;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:11px 16px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.sm{padding:4px 12px;font-size:13px;border-radius:8px}
+.btn:active{transform:translateY(1px)}
+.msg{font-size:13px;color:var(--bad);margin:10px 0 0;min-height:20px;text-align:center}
+.note{background:color-mix(in srgb,var(--bad) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--bad) 35%,var(--line));color:var(--ink);border-radius:10px;padding:10px 12px;font-size:13px;margin:0 0 14px}
+
+/* ---------- header ---------- */
+.head{background:linear-gradient(135deg,#0b1f3a,#14305c);color:#fff;border-radius:16px;padding:14px 16px;margin-bottom:14px;border-bottom:3px solid var(--gold)}
+.head .top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.head .brand{display:flex;align-items:center;gap:10px;min-width:0}
+.head .logo{height:40px;width:auto;background:#fff;border-radius:9px;padding:4px 7px;display:block;flex:none}
+.head h1{font-size:18px;color:#fff}
+.head .who{font-size:12px;opacity:.8;margin:0}
+.head .out{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:10px;padding:5px 12px;font-size:13px;cursor:pointer;flex:none}
+.head .dt{font-family:var(--font-head);font-weight:800;font-size:19px;margin-top:12px}
+.head .nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.head .nav2{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px}
+.head .nav button,.head .nav2 button{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:10px;padding:7px 10px;font-size:13px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.head .nav svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.head .nav button:active,.head .nav2 button:active{transform:translateY(1px)}
+.head .nav2 .today{background:var(--gold);border-color:var(--gold);color:#0b1f3a;padding:7px 16px}
+.head input[type=date]{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:10px;padding:5px 10px;font:inherit;font-size:13px;min-height:36px;width:100%}
+
+/* ---------- counters ---------- */
+.cnt{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:11px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;box-shadow:0 1px 2px rgba(15,28,43,.05)}
+.cnt .cline{flex:1 0 100%;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:var(--muted);border-top:1px dashed var(--line);padding-top:6px;font-variant-numeric:tabular-nums}
+.cnt .cline .warn{color:var(--bad);font-weight:600}
+.cnt .cline .cv{font-weight:700;color:var(--ink);font-size:13px}
+.cnt .lbl{display:flex;align-items:center;gap:10px;font-family:var(--font-head);font-weight:800;font-size:17px}
+.cnt .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,var(--surface));border:1px solid color-mix(in srgb,var(--c) 32%,var(--line))}
+.cnt .ic svg{width:23px;height:23px;stroke:var(--c);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cnt .ctl{display:flex;align-items:center;gap:10px}
+.rd{width:50px;height:50px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:25px;font-weight:700;line-height:1;cursor:pointer;display:grid;place-items:center;box-shadow:0 3px 0 rgba(0,0,0,.12);transition:transform .08s ease,box-shadow .08s ease;touch-action:manipulation}
+.rd:active{transform:translateY(3px);box-shadow:none}
+.rd.plus{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.cnt .val{font-family:var(--font-head);font-weight:800;font-size:32px;min-width:56px;text-align:center;font-variant-numeric:tabular-nums}
+
+.total{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--accent);color:var(--accent-ink);border-radius:14px;padding:12px 16px;margin:4px 0 10px}
+.total .tcell{display:flex;flex-direction:column;gap:1px;min-width:0}
+.total .tcell+.tcell{border-inline-start:1px solid rgba(255,255,255,.25);padding-inline-start:14px}
+.total span{font-size:12.5px;opacity:.9}
+.total b{font-family:var(--font-head);font-size:23px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.25;white-space:nowrap}
+.total small{font-size:11.5px;opacity:.85}
+.stamp{font-size:12px;color:var(--muted);margin:0 0 16px;text-align:center}
+
+/* ---------- history ---------- */
+.hist{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:14px}
+.hist h2{font-size:15px;padding:11px 14px;border-bottom:1px solid var(--line);color:var(--accent)}
+.hrow{display:grid;grid-template-columns:1fr 44px 44px 44px;gap:6px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--line);font-size:13.5px;cursor:pointer;background:none;border-inline:0;border-top:0;width:100%;text-align:start;color:inherit;font-family:inherit}
+.hrow:last-child{border-bottom:0}
+.hrow.on{background:color-mix(in srgb,var(--accent) 11%,var(--surface));font-weight:600}
+.hrow .d{color:var(--muted)}
+.hrow.on .d{color:var(--ink)}
+.hrow b{font-variant-numeric:tabular-nums;text-align:center;font-family:var(--font-head);font-weight:800}
+.hhead{display:grid;grid-template-columns:1fr 44px 44px 44px;gap:6px;padding:6px 14px;font-size:11.5px;color:var(--muted);background:color-mix(in srgb,var(--line) 25%,var(--surface))}
+.hrow.sum{background:color-mix(in srgb,var(--accent) 9%,var(--surface));border-top:2px solid var(--line);cursor:default;font-weight:600}
+.hrow.sum .d{color:var(--accent);font-family:var(--font-head);font-weight:800}
+.hrow.sum b{color:var(--accent)}
+.hrow.sum .sumcost{grid-column:1/-1;font-size:12.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:5px;margin-top:3px;font-variant-numeric:tabular-nums}
+.hrow.sum .sumcost b{color:var(--accent);font-size:13.5px}
+.hhead span{text-align:center}
+
+/* ---------- users ---------- */
+.users{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
+.users h2{font-size:15px;color:var(--accent);margin-bottom:10px}
+.urow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.urow:last-of-type{border-bottom:0}
+.urow .tag{font-size:11px;color:var(--muted)}
+.ugrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end;margin-top:10px}
+.ugrid .btn{grid-column:1/-1;width:100%}
+.ugrid .field{margin:0}
+.ugrid input{height:40px}
+.prices{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.prices h2{font-size:15px;color:var(--accent);margin-bottom:4px}
+.prices .hint{font-size:12.5px;color:var(--muted);margin:0 0 10px}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:end}
+.pgrid .field{margin:0}
+.pgrid input{height:40px}
+.pgrid .btn{grid-column:1/-1;width:100%}
+[dir=ltr] #prevDay svg,[dir=ltr] #nextDay svg{transform:scaleX(-1)}
+[dir=ltr] .hhead,[dir=ltr] .hrow{grid-template-columns:1fr 68px 68px 68px}
+[dir=ltr] .hhead span{font-size:10.5px}
+.hbtns{display:flex;gap:6px;flex:0 0 auto}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:color-mix(in srgb,var(--line) 35%,var(--surface));border:1px solid var(--line);border-radius:12px;padding:4px;margin:0 0 12px}
+.tab{border:0;background:none;color:var(--muted);font-family:var(--font-head);font-weight:800;font-size:14px;padding:9px 8px;border-radius:9px;cursor:pointer;line-height:1.3}
+.tab.on{background:var(--surface);color:var(--accent);box-shadow:0 1px 3px rgba(15,28,43,.14)}
+.rest{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.rest .field{margin:0}
+.sectlbl{font-size:12.5px;color:var(--muted);margin:2px 0 8px;padding-inline-start:2px}
+.total.one{grid-template-columns:1fr}
+.hintbar{background:color-mix(in srgb,var(--gold) 15%,var(--surface));border:1px solid color-mix(in srgb,var(--gold) 45%,var(--line));border-radius:10px;padding:9px 12px;font-size:13px;margin:0 0 12px}
+.toast{position:fixed;inset-inline:0;bottom:max(16px,env(safe-area-inset-bottom,0px));margin-inline:auto;width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:30}
+@media (max-width:360px){.cnt .val{font-size:28px;min-width:46px}.rd{width:46px;height:46px}.head .logo{height:34px}}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="box">
+    <div class="lghead">
+      <img class="logo" alt="ICON">
+      <h1 data-en="Daily Meals">الوجبات اليومية</h1>
+      <p class="sub" data-en="Breakfast · Lunch · Dinner — every day">فطار · غداء · عشاء — لكل يوم</p>
+    </div>
+    <p class="note" id="lgNote" hidden></p>
+    <div id="lgForm" hidden>
+      <div class="field"><label for="lgUser" data-en="Username">اسم المستخدم</label><input id="lgUser" autocomplete="username"></div>
+      <div class="field"><label for="lgPass" data-en="Password">كلمة المرور</label><input id="lgPass" type="password" autocomplete="current-password"></div>
+      <div class="field" id="lgConf" hidden><label for="lgConf2" data-en="Confirm password">تأكيد كلمة المرور</label><input id="lgConf2" type="password" autocomplete="new-password"></div>
+      <button class="btn primary" id="lgGo" style="width:100%" data-en="Sign in">دخول</button>
+    </div>
+    <p class="msg" id="lgMsg">جاري تحميل المستخدمين...</p>
+    <p style="text-align:center;margin:12px 0 0"><button class="btn sm langbtn">English</button></p>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <div class="wrap">
+    <div class="head">
+      <div class="top">
+        <div class="brand">
+          <img class="logo" alt="ICON">
+          <div>
+            <h1 data-en="Daily Meals">الوجبات اليومية</h1>
+            <p class="who" id="whoAmI"></p>
+          </div>
+        </div>
+        <div class="hbtns"><button class="out langbtn">English</button><button class="out" id="outBtn" data-en="Log out">خروج</button></div>
+      </div>
+      <div class="dt" id="dateLabel">—</div>
+      <div class="nav">
+        <button id="prevDay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg><span data-en="Previous day">اليوم السابق</span></button>
+        <button id="nextDay"><span data-en="Next day">اليوم التالي</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      </div>
+      <div class="nav2">
+        <input type="date" id="datePick" aria-label="اختيار التاريخ">
+        <button class="today" id="todayBtn" data-en="Today">اليوم</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab on" data-tab="staff" data-en="Staff">الموظفين</button>
+      <button class="tab" data-tab="contractor" data-en="Contractor meals">وجبات المقاول</button>
+    </div>
+
+    <div id="panelStaff">
+    <div id="counters"></div>
+    <div class="total">
+      <div class="tcell"><span data-en="Meals total">إجمالي الوجبات</span><b id="totalVal">0</b></div>
+      <div class="tcell"><span data-en="Today's cost">تكلفة اليوم</span><b id="costVal">0.00</b><small data-en="SAR">ر.س</small></div>
+    </div>
+    <p class="stamp" id="stamp"></p>
+    <div class="hintbar" id="priceHint" hidden></div>
+
+    <div class="hist">
+      <h2 data-en="Last 7 days">آخر 7 أيام</h2>
+      <div class="hhead"><span style="text-align:start" data-en="Day">اليوم</span><span data-en="Breakfast">فطار</span><span data-en="Lunch">غداء</span><span data-en="Dinner">عشاء</span></div>
+      <div id="histBody"></div>
+    </div>
+
+    <div class="prices" id="priceCard" hidden>
+      <h2 data-en="Meal prices (SAR)">أسعار الوجبات (ر.س)</h2>
+      <p class="hint" data-en="Set each meal price once; the cost is calculated for every day.">حدّد سعر كل وجبة مرة واحدة، والتكلفة بتتحسب لوحدها على كل يوم.</p>
+      <div class="pgrid">
+        <div class="field"><label for="p-breakfast" data-en="Breakfast">فطار</label><input type="number" id="p-breakfast" min="0" step="0.25" inputmode="decimal"></div>
+        <div class="field"><label for="p-lunch" data-en="Lunch">غداء</label><input type="number" id="p-lunch" min="0" step="0.25" inputmode="decimal"></div>
+        <div class="field"><label for="p-dinner" data-en="Dinner">عشاء</label><input type="number" id="p-dinner" min="0" step="0.25" inputmode="decimal"></div>
+        <button class="btn primary" id="pSave" data-en="Save prices">حفظ الأسعار</button>
+      </div>
+    </div>
+
+    <div class="users" id="usersCard" hidden>
+      <h2 data-en="Users">المستخدمون</h2>
+      <div id="usersList"></div>
+      <div class="ugrid">
+        <div class="field"><label for="uName" data-en="New username">اسم مستخدم جديد</label><input id="uName" autocomplete="off"></div>
+        <div class="field"><label for="uPass" data-en="Password">كلمة المرور</label><input id="uPass" type="password" autocomplete="new-password"></div>
+        <button class="btn primary" id="uAdd" data-en="Add">إضافة</button>
+      </div>
+    </div>
+    </div><!-- /panelStaff -->
+
+    <div id="panelContractor" hidden>
+      <div class="rest">
+        <div class="field"><label for="restName" data-en="Restaurant name">اسم المطعم</label><input id="restName" autocomplete="off" placeholder=""></div>
+      </div>
+      <div class="sectlbl" data-en="Tatweer company employees' meals">وجبات موظفين شركة تطوير</div>
+      <div id="cCounters"></div>
+      <div class="total">
+        <div class="tcell"><span data-en="Contractor meals total">إجمالي وجبات المقاول</span><b id="cTotalVal">0</b></div>
+        <div class="tcell"><span data-en="Today's cost">تكلفة اليوم</span><b id="cCostVal">0.00</b><small data-en="SAR">ر.س</small></div>
+      </div>
+      <p class="stamp" id="cStamp"></p>
+      <div class="hintbar" id="cpriceHint" hidden></div>
+      <div class="prices" id="cpriceCard" hidden>
+        <h2 data-en="Contractor meal prices (SAR)">أسعار وجبات المقاول (ر.س)</h2>
+        <p class="hint" data-en="Set each price once; the cost is calculated for every day.">حدّد سعر كل وجبة مرة واحدة، والتكلفة بتتحسب لوحدها على كل يوم.</p>
+        <div class="pgrid">
+          <div class="field"><label for="cp-breakfast" data-en="Breakfast">فطار</label><input type="number" id="cp-breakfast" min="0" step="0.25" inputmode="decimal"></div>
+          <div class="field"><label for="cp-lunch" data-en="Lunch">غداء</label><input type="number" id="cp-lunch" min="0" step="0.25" inputmode="decimal"></div>
+          <div class="field"><label for="cp-dinner" data-en="Dinner">عشاء</label><input type="number" id="cp-dinner" min="0" step="0.25" inputmode="decimal"></div>
+          <button class="btn primary" id="cpSave" data-en="Save prices">حفظ الأسعار</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script>
+/* ================= helpers ================= */
+const LOGO='data:image/png;base64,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';
+document.querySelectorAll('img.logo').forEach(i=>{i.src=LOGO});
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hx=b=>Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');
+async function hashPw(pw,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);return hx(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:100000},k,256))}
+const uid=u=>hx(new TextEncoder().encode(u));
+let toastT;
+function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},2600)}
+
+/* ================= language ================= */
+let LANG='ar';
+try{const l=localStorage.getItem('mlang');if(l==='en'||l==='ar')LANG=l}catch(e){}
+const L=(a,e)=>LANG==='en'?e:a;
+function applyStatic(){
+  document.querySelectorAll('[data-en]').forEach(el=>{
+    if(!el.hasAttribute('data-ar'))el.setAttribute('data-ar',el.textContent);
+    el.textContent=LANG==='en'?el.getAttribute('data-en'):el.getAttribute('data-ar');
+  });
+  document.documentElement.lang=LANG==='en'?'en':'ar';
+  document.documentElement.dir=LANG==='en'?'ltr':'rtl';
+  document.querySelectorAll('.langbtn').forEach(b=>{b.textContent=LANG==='en'?'عربي':'English'});
+}
+function setLang(l){
+  LANG=l;
+  try{localStorage.setItem('mlang',l)}catch(e){}
+  applyStatic();
+  if(S.user){renderApp()}else{renderLogin()}
+}
+applyStatic();
+
+/* ================= dates ================= */
+const DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const DAYS_EN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MONTHS_EN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function dayStr(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function todayStr(){return dayStr(new Date())}
+function parseDay(s){const p=String(s).split('-').map(Number);return new Date(p[0],p[1]-1,p[2])}
+function fmtDay(s){
+  const d=parseDay(s);
+  return LANG==='en'
+    ? DAYS_EN[d.getDay()]+' '+d.getDate()+' '+MONTHS_EN[d.getMonth()]+' '+d.getFullYear()
+    : DAYS[d.getDay()]+' '+d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear();
+}
+function fmtShort(s){
+  const d=parseDay(s);
+  return LANG==='en'
+    ? DAYS_EN[d.getDay()]+' '+d.getDate()+' '+MONTHS_EN[d.getMonth()]
+    : DAYS[d.getDay()]+' '+d.getDate()+' '+MONTHS[d.getMonth()];
+}
+function shiftDay(s,n){const d=parseDay(s);d.setDate(d.getDate()+n);return dayStr(d)}
+
+/* ================= counters ================= */
+const SVG={
+  breakfast:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  lunch:'<svg viewBox="0 0 24 24"><path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7.5c0-1.2.9-1.6.9-2.6M12 7.5c0-1.2.9-1.6.9-2.6M16 7.5c0-1.2.9-1.6.9-2.6"/></svg>',
+  dinner:'<svg viewBox="0 0 24 24"><path d="M20.5 12.5A8.5 8.5 0 1 1 11 3a6.6 6.6 0 0 0 9.5 9.5z"/></svg>'
+};
+const K=[
+  {k:'breakfast',n:'الفطار',en:'Breakfast',c:'#c9a227'},
+  {k:'lunch',n:'الغداء',en:'Lunch',c:'#17803c'},
+  {k:'dinner',n:'العشاء',en:'Dinner',c:'#0c6fb4'}
+];
+const CUR=()=>LANG==='en'?'SAR':'ر.س';
+
+/* ================= state ================= */
+const S={user:null,users:null,meals:{},cmeals:{},prices:{breakfast:0,lunch:0,dinner:0},cprices:{breakfast:0,lunch:0,dinner:0},date:todayStr()};
+let DB=null;
+
+/* ================= storage: shared online database (Supabase) ================= */
+const SB_URL='https://fvyslgkikgkuvuqpuuhd.supabase.co',SB_KEY='sb_publishable_cLLCxoru5p5DfXjzP6cohQ_qgsnUX2r';
+async function rpc(fn,args){
+  const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})});
+  let j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok){const er=new Error((j&&j.message)||('http '+r.status));er.code=r.status;throw er}
+  return j;
+}
+let TOKEN=null;try{TOKEN=sessionStorage.getItem('tok')}catch(e){}
+let pending=0,lastSig='',pollT=null;
+const DB={
+  collection:c=>({doc:id=>({set:d=>put(c,id,d)})}),
+  doc:p=>{const x=p.split('/');return {set:d=>put(x[0],x[1],d)}}
+};
+async function put(c,id,d){pending++;try{await rpc('app_put',{p_token:TOKEN,p_coll:c,p_id:id,p_data:d})}finally{pending--}}
+function applyData(j,force){
+  const sig=JSON.stringify(j);
+  if(!force&&sig===lastSig)return;
+  lastSig=sig;
+  S.user=j.user;
+  S.users=j.users||null;
+  S.meals=j.meals||{};S.cmeals=j.cmeals||{};
+  S.prices=Object.assign({breakfast:0,lunch:0,dinner:0},j.prices||{});
+  S.cprices=Object.assign({breakfast:0,lunch:0,dinner:0},j.cprices||{});
+  if($('#app').hidden)renderApp();
+  else{paint();renderHist();paintC();renderCounts();renderC();renderPrices();updatePriceHint();updateCPriceHint();renderUsers()}
+}
+async function pull(force){
+  if(!TOKEN)return;
+  if(pending>0&&!force)return;
+  try{applyData(await rpc('app_get',{p_token:TOKEN}),force)}
+  catch(e){
+    if(/unauthorized/.test(e.message)){doLogout()}
+  }
+}
+function startPoll(){clearInterval(pollT);pollT=setInterval(()=>{if(!document.hidden)pull()},4000)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+function doLogout(){
+  if(TOKEN){rpc('app_logout',{p_token:TOKEN}).catch(()=>{})}
+  TOKEN=null;S.user=null;S.users=null;lastSig='';clearInterval(pollT);
+  try{sessionStorage.removeItem('tok')}catch(e){}
+  $('#app').hidden=true;$('#login').hidden=false;
+  $('#lgUser').value='';$('#lgPass').value='';$('#lgConf2').value='';$('#lgMsg').textContent='';
+  initLogin();
+}
+async function initLogin(){
+  $('#lgForm').hidden=true;$('#lgMsg').textContent=L('جاري التحميل...','Loading...');
+  try{
+    if(TOKEN){
+      try{applyData(await rpc('app_get',{p_token:TOKEN}),true);startPoll();$('#lgMsg').textContent='';return}
+      catch(e){TOKEN=null;try{sessionStorage.removeItem('tok')}catch(x){}}
+    }
+    S.first=await rpc('app_status');
+    $('#lgForm').hidden=false;
+    $('#lgConf').hidden=!S.first;
+    $('#lgGo').textContent=S.first?L('إنشاء حساب المدير','Create admin account'):L('دخول','Sign in');
+    $('#lgMsg').textContent=S.first?L('أول مرة: اعمل حسابك (مدير) — والباسورد 6 حروف على الأقل.','First time: create your account (admin). The password needs at least 6 characters.'):'';
+  }catch(e){
+    $('#lgNote').hidden=false;
+    $('#lgNote').textContent=L('تعذر الاتصال بالخادم. تأكد من الإنترنت وحاول تاني.','Could not reach the server. Check your internet and try again.');
+    $('#lgMsg').textContent='';
+  }
+}
+function renderLogin(){initLogin()}
+
+/* ================= login ================= */
+$('#lgGo').addEventListener('click',async()=>{
+  const u=$('#lgUser').value.trim(),p=$('#lgPass').value,msg=$('#lgMsg');
+  if(!u||!p){msg.textContent=L('اكتب اسم المستخدم وكلمة المرور','Enter the username and password');return}
+  try{
+    let r;
+    if(S.first){
+      if(p.length<6){msg.textContent=L('كلمة المرور 6 حروف على الأقل','The password needs at least 6 characters');return}
+      if(p!==$('#lgConf2').value){msg.textContent=L('كلمة المرور غير متطابقة','The passwords do not match');return}
+      r=await rpc('app_setup',{p_u:u,p_p:p});
+    }else r=await rpc('app_login',{p_u:u,p_p:p});
+    TOKEN=r.token;try{sessionStorage.setItem('tok',TOKEN)}catch(e){}
+    $('#lgPass').value='';$('#lgConf2').value='';msg.textContent='';
+    await pull(true);startPoll();
+    if(!S.user)S.user={u:r.u,role:r.role};
+    renderApp();
+  }catch(e){
+    if(/too many/.test(e.message))msg.textContent=L('محاولات كتير غلط. استنى 15 دقيقة وحاول تاني.','Too many wrong attempts. Wait 15 minutes and try again.');
+    else if(/bad credentials/.test(e.message))msg.textContent=L('اسم المستخدم أو كلمة المرور غير صحيحة','Wrong username or password');
+    else msg.textContent=L('تعذر تسجيل الدخول','Could not sign in');
+  }
+});
+['#lgUser','#lgPass','#lgConf2'].forEach(q=>$(q).addEventListener('keydown',e=>{if(e.key==='Enter')$('#lgGo').click()}));
+$('#outBtn').addEventListener('click',doLogout);
+initLogin();
+
+/* ================= app ================= */
+function rec(d){return S.meals[d]||{date:d,breakfast:0,lunch:0,dinner:0}}
+function isAdmin(){return !!(S.user&&S.user.role==='admin')}
+function fmtMoney(n){return (Math.round((+n||0)*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function dayCost(r){return (+r.breakfast||0)*(+S.prices.breakfast||0)+(+r.lunch||0)*(+S.prices.lunch||0)+(+r.dinner||0)*(+S.prices.dinner||0)}
+function cDayCost(r){return (+r.breakfast||0)*(+S.cprices.breakfast||0)+(+r.lunch||0)*(+S.cprices.lunch||0)+(+r.dinner||0)*(+S.cprices.dinner||0)}
+
+function renderApp(){
+  if(!S.user){$('#login').hidden=false;$('#app').hidden=true;return}
+  $('#login').hidden=true;$('#app').hidden=false;
+  $('#whoAmI').textContent=L('مسجل: ','Signed in: ')+S.user.u;
+  $('#dateLabel').textContent=fmtDay(S.date);
+  $('#datePick').value=S.date;
+  renderCounts();renderHist();renderUsers();renderPrices();updatePriceHint();renderC();
+}
+function renderCounts(){
+  const r=rec(S.date);
+  $('#counters').innerHTML=K.map(o=>{
+    const v=+r[o.k]||0,p=+S.prices[o.k]||0;
+    const line=p>0
+      ? '<div class="cline"><span>'+fmtMoney(p)+' '+CUR()+' × '+v+'</span><span class="cv" id="c-'+o.k+'">'+fmtMoney(p*v)+' '+CUR()+'</span></div>'
+      : '<div class="cline"><span class="warn">'+(isAdmin()?L('السعر مش متحدد — اضبط السعر','Price not set — set it'):L('السعر مش متحدد','Price not set'))+'</span></div>';
+    return '<div class="cnt" style="--c:'+o.c+'">'+
+      '<div class="lbl"><span class="ic">'+SVG[o.k]+'</span><span>'+L(o.n,o.en)+'</span></div>'+
+      '<div class="ctl">'+
+        '<button class="rd" data-k="'+o.k+'" data-d="-1" aria-label="'+L('أنقص ','Decrease ')+L(o.n,o.en)+'">−</button>'+
+        '<span class="val" id="v-'+o.k+'">'+v+'</span>'+
+        '<button class="rd plus" data-k="'+o.k+'" data-d="1" aria-label="'+L('زود ','Increase ')+L(o.n,o.en)+'">+</button>'+
+      '</div>'+line+'</div>';
+  }).join('');
+  paint();
+}
+function paint(){
+  const r=rec(S.date);
+  K.forEach(o=>{
+    const el=document.getElementById('v-'+o.k);if(el)el.textContent=+r[o.k]||0;
+    const cp=document.getElementById('c-'+o.k);if(cp)cp.textContent=fmtMoney((+r[o.k]||0)*(+S.prices[o.k]||0))+' '+CUR();
+  });
+  $('#totalVal').textContent=(+r.breakfast||0)+(+r.lunch||0)+(+r.dinner||0);
+  $('#costVal').textContent=fmtMoney(dayCost(r));
+  const up=r.updatedAt?new Date(r.updatedAt):null;
+  $('#stamp').textContent=(up&&r.updatedBy)
+    ? L('آخر تعديل ','Last edit ')+up.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+' — '+r.updatedBy
+    : L('مفيش تسجيل لليوم ده لحد الآن','No record for this day yet');
+  const row=document.querySelector('.hrow[data-day="'+S.date+'"]');
+  if(row){const b=row.querySelectorAll('b');if(b.length===3){b[0].textContent=+r.breakfast||0;b[1].textContent=+r.lunch||0;b[2].textContent=+r.dinner||0}}
+  const s=histSums();
+  const hb=document.getElementById('hs-b'),hl=document.getElementById('hs-l'),hd=document.getElementById('hs-d');
+  if(hb){hb.textContent=s.breakfast;hl.textContent=s.lunch;hd.textContent=s.dinner}
+  const hc=document.getElementById('hs-cost');if(hc)hc.textContent=fmtMoney(s.cost);
+  updatePriceHint();
+}
+function histDays(){const a=[];for(let i=0;i<7;i++)a.push(shiftDay(todayStr(),-i));return a}
+function histSums(){const s={breakfast:0,lunch:0,dinner:0,cost:0};histDays().forEach(d=>{const r=rec(d);s.breakfast+=+r.breakfast||0;s.lunch+=+r.lunch||0;s.dinner+=+r.dinner||0;s.cost+=dayCost(r)});return s}
+function renderHist(){
+  const days=histDays();
+  let h='';
+  days.forEach((d,i)=>{
+    const r=rec(d);
+    h+='<button class="hrow'+(d===S.date?' on':'')+'" data-day="'+d+'">'+
+       '<span class="d">'+(i===0?L('النهارده','Today'):fmtShort(d))+'</span>'+
+       '<b>'+(+r.breakfast||0)+'</b><b>'+(+r.lunch||0)+'</b><b>'+(+r.dinner||0)+'</b></button>';
+  });
+  const s=histSums();
+  h+='<div class="hrow sum"><span class="d">'+L('الإجمالي','Total')+'</span>'+
+     '<b id="hs-b">'+s.breakfast+'</b><b id="hs-l">'+s.lunch+'</b><b id="hs-d">'+s.dinner+'</b>'+
+     '<div class="sumcost">'+L('تكلفة الأيام: ','Days cost: ')+'<b id="hs-cost">'+fmtMoney(s.cost)+'</b> '+CUR()+'</div></div>';
+  $('#histBody').innerHTML=h;
+}
+function crec(d){return S.cmeals[d]||{date:d,restaurant:'',breakfast:0,lunch:0,dinner:0}}
+function renderC(){
+  const r=crec(S.date);
+  const rn=$('#restName');
+  if(rn&&document.activeElement!==rn)rn.value=r.restaurant||'';
+  $('#cCounters').innerHTML=K.map(o=>{
+    const v=+r[o.k]||0,p=+S.cprices[o.k]||0;
+    const line=p>0
+      ? '<div class="cline"><span>'+fmtMoney(p)+' '+CUR()+' × '+v+'</span><span class="cv" id="cc-'+o.k+'">'+fmtMoney(p*v)+' '+CUR()+'</span></div>'
+      : '<div class="cline"><span class="warn">'+(isAdmin()?L('السعر مش متحدد — اضبط السعر','Price not set — set it'):L('السعر مش متحدد','Price not set'))+'</span></div>';
+    return '<div class="cnt" style="--c:'+o.c+'">'+
+      '<div class="lbl"><span class="ic">'+SVG[o.k]+'</span><span>'+L(o.n,o.en)+'</span></div>'+
+      '<div class="ctl">'+
+        '<button class="rd" data-c="1" data-k="'+o.k+'" data-d="-1" aria-label="'+L('أنقص ','Decrease ')+L(o.n,o.en)+'">−</button>'+
+        '<span class="val" id="cv-'+o.k+'">'+v+'</span>'+
+        '<button class="rd plus" data-c="1" data-k="'+o.k+'" data-d="1" aria-label="'+L('زود ','Increase ')+L(o.n,o.en)+'">+</button>'+
+      '</div>'+line+'</div>';
+  }).join('');
+  paintC();
+}
+function paintC(){
+  const r=crec(S.date);
+  K.forEach(o=>{
+    const el=document.getElementById('cv-'+o.k);if(el)el.textContent=+r[o.k]||0;
+    const cp=document.getElementById('cc-'+o.k);if(cp)cp.textContent=fmtMoney((+r[o.k]||0)*(+S.cprices[o.k]||0))+' '+CUR();
+  });
+  const tv=document.getElementById('cTotalVal');
+  if(tv)tv.textContent=(+r.breakfast||0)+(+r.lunch||0)+(+r.dinner||0);
+  const cv=document.getElementById('cCostVal');
+  if(cv)cv.textContent=fmtMoney(cDayCost(r));
+  const up=r.updatedAt?new Date(r.updatedAt):null;
+  const st=document.getElementById('cStamp');
+  if(st)st.textContent=(up&&r.updatedBy)
+    ? L('آخر تعديل ','Last edit ')+up.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+' — '+r.updatedBy
+    : L('مفيش تسجيل لليوم ده لحد الآن','No record for this day yet');
+  updateCPriceHint();
+}
+function bumpC(k,d){
+  if(!S.user||!DB)return;
+  const cur=crec(S.date);
+  const doc=Object.assign({date:S.date,restaurant:'',breakfast:0,lunch:0,dinner:0},cur);
+  doc[k]=Math.max(0,(+cur[k]||0)+d);
+  doc.updatedBy=S.user.u;doc.updatedAt=new Date().toISOString();
+  S.cmeals[S.date]=doc;
+  paintC();
+  wq=wq.then(()=>DB.collection('cmeals').doc(doc.date).set(doc)).catch(()=>{toast(L('تعذر الحفظ، جرب تاني','Could not save, try again'))});
+}
+function saveRest(){
+  if(!S.user||!DB)return;
+  const rn=$('#restName');if(!rn)return;
+  const v=rn.value.trim();
+  const cur=crec(S.date);
+  if((cur.restaurant||'')===v&&S.cmeals[S.date])return;
+  const doc=Object.assign({date:S.date,restaurant:'',breakfast:0,lunch:0,dinner:0},cur);
+  doc.restaurant=v;doc.updatedBy=S.user.u;doc.updatedAt=new Date().toISOString();
+  S.cmeals[S.date]=doc;
+  paintC();
+  wq=wq.then(()=>DB.collection('cmeals').doc(doc.date).set(doc)).catch(()=>{toast(L('تعذر حفظ اسم المطعم، جرب تاني','Could not save the restaurant name, try again'))});
+}
+$('#restName').addEventListener('change',saveRest);
+$('#restName').addEventListener('blur',saveRest);
+$('#restName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveRest();e.target.blur()}});
+function setTab(t){
+  $('#panelStaff').hidden=t!=='staff';
+  $('#panelContractor').hidden=t!=='contractor';
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  if(t==='contractor')renderC();
+}
+function renderPrices(){
+  $('#priceCard').hidden=!isAdmin();
+  $('#cpriceCard').hidden=!isAdmin();
+  if(!isAdmin())return;
+  const act=document.activeElement;
+  [['breakfast','#p-breakfast'],['lunch','#p-lunch'],['dinner','#p-dinner']].forEach(pair=>{
+    const el=$(pair[1]);if(el&&el!==act)el.value=(+S.prices[pair[0]]||0);
+  });
+  [['breakfast','#cp-breakfast'],['lunch','#cp-lunch'],['dinner','#cp-dinner']].forEach(pair=>{
+    const el=$(pair[1]);if(el&&el!==act)el.value=(+S.cprices[pair[0]]||0);
+  });
+}
+function updateCPriceHint(){
+  const el=$('#cpriceHint');if(!el)return;
+  const none=(+S.cprices.breakfast||0)===0&&(+S.cprices.lunch||0)===0&&(+S.cprices.dinner||0)===0;
+  el.hidden=!none;
+  el.textContent=isAdmin()
+    ? L('أسعار وجبات المقاول لسه متحددةش. اضبطها من كارت «أسعار وجبات المقاول» تحت، والتكلفة هتتحسب لوحدها.','Contractor meal prices are not set yet. Set them in the "Contractor meal prices" card below and the cost will be calculated automatically.')
+    : L('أسعار وجبات المقاول لسه متحددتش من المدير، فالتكلفة مش ظاهرة.','The admin has not set contractor meal prices yet, so the cost is not shown.');
+}
+function updatePriceHint(){
+  const el=$('#priceHint');if(!el)return;
+  const none=(+S.prices.breakfast||0)===0&&(+S.prices.lunch||0)===0&&(+S.prices.dinner||0)===0;
+  el.hidden=!none;
+  el.textContent=isAdmin()
+    ? L('الأسعار لسه متحددةش. اضبط سعر الفطار والغداء والعشاء من كارت «أسعار الوجبات» تحت، والتكلفة هتتحسب لوحدها.','Prices are not set yet. Set the breakfast, lunch and dinner prices in the "Meal prices" card below and the cost will be calculated automatically.')
+    : L('الأسعار لسه متحددتش من المدير، فالتكلفة مش ظاهرة.','The admin has not set prices yet, so the cost is not shown.');
+}
+$('#cpSave').addEventListener('click',async()=>{
+  if(!isAdmin()||!DB)return;
+  const b=Math.max(0,+$('#cp-breakfast').value||0),l=Math.max(0,+$('#cp-lunch').value||0),d=Math.max(0,+$('#cp-dinner').value||0);
+  try{
+    await DB.doc('settings/cprices').set({breakfast:b,lunch:l,dinner:d,updatedBy:S.user.u,updatedAt:new Date().toISOString()});
+    S.cprices={breakfast:b,lunch:l,dinner:d};
+    renderC();toast(L('تم حفظ أسعار المقاول','Contractor prices saved'));
+  }catch(e){toast(L('تعذر حفظ الأسعار، جرب تاني','Could not save the prices, try again'))}
+});
+$('#pSave').addEventListener('click',async()=>{
+  if(!isAdmin()||!DB)return;
+  const b=Math.max(0,+$('#p-breakfast').value||0),l=Math.max(0,+$('#p-lunch').value||0),d=Math.max(0,+$('#p-dinner').value||0);
+  try{
+    await DB.doc('settings/prices').set({breakfast:b,lunch:l,dinner:d,updatedBy:S.user.u,updatedAt:new Date().toISOString()});
+    S.prices={breakfast:b,lunch:l,dinner:d};
+    renderCounts();renderHist();toast(L('تم حفظ الأسعار','Prices saved'));
+  }catch(e){toast(L('تعذر حفظ الأسعار، جرب تاني','Could not save the prices, try again'))}
+});
+function renderUsers(){
+  $('#usersCard').hidden=!isAdmin();
+  if(!isAdmin())return;
+  const list=(S.users||[]);
+  $('#usersList').innerHTML=list.map(x=>'<div class="urow"><span>'+esc(x.u)+' <span class="tag">'+(x.role==='admin'?L('مدير','Admin'):L('مستخدم','User'))+'</span></span>'+
+    ((x.u===S.user.u)?'<span class="tag">'+L('(إنت)','(you)')+'</span>':'<button class="btn sm" data-udel="'+esc(x.u)+'">'+L('حذف','Delete')+'</button>')+'</div>').join('')
+    ||'<div class="urow"><span class="tag">'+L('لا يوجد مستخدمون','No users yet')+'</span></div>';
+}
+
+let wq=Promise.resolve();
+function bump(k,d){
+  if(!S.user||!DB)return;
+  const cur=rec(S.date);
+  const doc=Object.assign({date:S.date,breakfast:0,lunch:0,dinner:0},cur);
+  doc[k]=Math.max(0,(+cur[k]||0)+d);
+  doc.updatedBy=S.user.u;
+  doc.updatedAt=new Date().toISOString();
+  S.meals[S.date]=doc;
+  paint();
+  wq=wq.then(()=>DB.collection('meals').doc(doc.date).set(doc)).catch(()=>{toast(L('تعذر الحفظ، جرب تاني','Could not save, try again'))});
+}
+
+document.addEventListener('click',async e=>{
+  const lb=e.target.closest('.langbtn');
+  if(lb){setLang(LANG==='en'?'ar':'en');return}
+  const tb=e.target.closest('.tab');
+  if(tb){setTab(tb.dataset.tab);return}
+  const b=e.target.closest('.rd');
+  if(b){if(b.dataset.c==='1')bumpC(b.dataset.k,+b.dataset.d);else bump(b.dataset.k,+b.dataset.d);return}
+  const h=e.target.closest('.hrow');
+  if(h&&h.dataset.day){S.date=h.dataset.day;renderApp();return}
+  const del=e.target.closest('[data-udel]');
+  if(del&&isAdmin()){
+    const u=del.dataset.udel;
+    if(!confirm(L('حذف المستخدم '+u+'؟','Delete the user '+u+'?')))return;
+    try{await rpc('app_deluser',{p_token:TOKEN,p_u:u});await pull(true);toast(L('تم الحذف','Deleted'))}catch(x){toast(L('تعذر الحذف','Could not delete'))}
+  }
+});
+
+$('#prevDay').addEventListener('click',()=>{S.date=shiftDay(S.date,-1);renderApp()});
+$('#nextDay').addEventListener('click',()=>{S.date=shiftDay(S.date,1);renderApp()});
+$('#todayBtn').addEventListener('click',()=>{S.date=todayStr();renderApp()});
+$('#datePick').addEventListener('change',e=>{if(e.target.value){S.date=e.target.value;renderApp()}});
+
+$('#uAdd').addEventListener('click',async()=>{
+  const u=$('#uName').value.trim(),p=$('#uPass').value;
+  if(!isAdmin())return;
+  if(!u||p.length<6){toast(L('اكتب اسم مستخدم وكلمة مرور 6 حروف على الأقل','Enter a username and a password of at least 6 characters'));return}
+  if((S.users||[]).some(x=>x.u===u)){toast(L('الاسم ده موجود بالفعل','That username already exists'));return}
+  try{
+    await rpc('app_adduser',{p_token:TOKEN,p_u:u,p_p:p});await pull(true);
+    $('#uName').value='';$('#uPass').value='';toast(L('تمت إضافة المستخدم','User added'));
+  }catch(e){toast(L('تعذر حفظ المستخدم','Could not save the user'))}
+});
+
+</script>
+</body>
+</html>

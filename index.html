@@ -200,7 +200,15 @@ button{font:inherit}
 #restList .urow input{flex:1;height:38px;min-width:0;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);padding:0 10px;font:inherit}
 #restList .urow .btn{width:auto;margin:0;flex:none}
 #invoice h1.ititle{font-size:17px;margin:14px 0 12px;color:#0c4470;font-weight:800}
-#invoice .imeta{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:12px;margin:0 0 14px;font-size:13.5px}
+#invoice .imeta{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 6px;font-size:13.5px}
+#invoice .imeta div b{white-space:nowrap}
+#invoice .iperiod{display:grid;grid-template-columns:1fr;gap:1px;font-size:13.5px;margin:0 0 14px}
+#invoice .iperiod span{display:block;font-size:11.5px;color:#5b6b7a;margin-bottom:2px}
+#invoice .isupp{display:flex;align-items:baseline;gap:10px;background:#f2f6f9;border:1px solid #dfe6ec;border-radius:10px;padding:9px 14px;margin:14px 0 0;font-size:15px;color:#14202b}
+#invoice .isupp span{font-size:11.5px;color:#5b6b7a}
+#invoice .isupp strong{font-weight:800;font-size:15.5px}
+#invoice .isubh{font-size:13px;color:#0c4470;margin:16px 0 6px;font-family:var(--font-head);font-weight:800}
+#invoice .rnote{font-size:12px;color:#5b6b7a;margin:6px 0 0}
 #invoice .imeta div span{display:block;font-size:11.5px;color:#5b6b7a;margin-bottom:2px}
 #invoice .imeta div b{font-variant-numeric:tabular-nums;letter-spacing:.4px}
 #invoice .ipaid{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#eef3f8;border:1px solid #d7e0ea;border-radius:10px;padding:11px 14px;font-size:14px;margin:0 0 16px;color:#14202b}
@@ -217,6 +225,16 @@ button{font:inherit}
   @page{size:A4;margin:14mm}
 }
 @media (max-width:360px){.cnt .val{font-size:28px;min-width:46px}.rd{width:46px;height:46px}.head .logo{height:34px}}
+
+/* ---------- typable counts + section heading (Dec 6) ---------- */
+.cnt input.val{width:74px;height:50px;padding:0 4px;text-align:center;font-family:var(--font-head);font-weight:800;font-size:30px;
+  color:var(--ink);background:color-mix(in srgb,var(--line) 22%,var(--surface));border:1px solid var(--line);border-radius:12px;
+  -moz-appearance:textfield;appearance:textfield;font-variant-numeric:tabular-nums}
+.cnt input.val::-webkit-outer-spin-button,.cnt input.val::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.cnt input.val:focus{outline:2px solid var(--accent);outline-offset:1px;background:var(--surface)}
+.cnt input.val:disabled{opacity:.75}
+.sec-head{display:flex;align-items:center;gap:9px;font-family:var(--font-head);font-weight:800;font-size:15.5px;color:var(--accent);margin:4px 0 10px;padding-inline-start:2px}
+.sec-head:before{content:"";width:4px;height:17px;border-radius:2px;background:var(--accent);flex:none}
 </style>
 </head>
 <body>
@@ -271,6 +289,7 @@ button{font:inherit}
     </div>
 
     <div id="panelStaff">
+    <div class="sec-head" data-en="Staff meals">وجبات الموظفين</div>
     <div id="counters"></div>
     <div class="total">
       <div class="tcell"><span data-en="Meals total">إجمالي الوجبات</span><b id="totalVal">0</b></div>
@@ -319,10 +338,10 @@ button{font:inherit}
     </div><!-- /panelStaff -->
 
     <div id="panelContractor" hidden>
+      <div class="sec-head" data-en="Contractor meals">وجبات المقاول</div>
       <div class="rest">
         <div class="field"><label for="restName" data-en="Restaurant name">اسم المطعم</label><input id="restName" autocomplete="off" placeholder=""></div>
       </div>
-      <div class="sectlbl" data-en="Tatweer company employees' meals">وجبات موظفين شركة تطوير</div>
       <div id="cCounters"></div>
       <div class="total">
         <div class="tcell"><span data-en="Contractor meals total">إجمالي وجبات المقاول</span><b id="cTotalVal">0</b></div>
@@ -349,7 +368,7 @@ button{font:inherit}
         <div class="scard" id="unpaidContr"></div>
         <div class="scard" id="settleForm" hidden>
           <h2 data-en="Mark a period as paid">تسجيل سداد فترة</h2>
-          <p class="hint" data-en="Pick the period and press the button. The amount is calculated from the meals and the current prices.">اختار الفترة واضغط الزرار، والمبلغ بيتحسب من الوجبات والأسعار الحالية.</p>
+          <p class="hint" data-en="Pick the period and press the button. The amount is calculated from the meals and the current prices. If you leave the restaurant empty, the invoice takes the restaurant recorded on the days of the period.">اختار الفترة واضغط الزرار، والمبلغ بيتحسب من الوجبات والأسعار الحالية. لو سبت المطعم فاضي، الفاتورة بتاخد اسم المطعم المسجل في أيام الفترة.</p>
           <div class="sgrid">
             <div class="field"><label for="stKind" data-en="Type">النوع</label>
               <select id="stKind"><option value="staff" data-en="Staff">الموظفين</option><option value="contractor" data-en="Contractor">المقاول</option></select></div>
@@ -791,6 +810,27 @@ function invRef(s){
   const tail=String(s.id||'').replace(/^s/,'').slice(-5);
   return 'INV-'+day+'-'+tail;
 }
+function invRestaurants(s){
+  const ov=String(s.restaurant||'').trim();
+  if(ov)return {name:ov,rows:null};
+  if(s.kind!=='contractor')return {name:'',rows:null};
+  const pr=s.prices||{},map={};
+  Object.keys(S.cmeals||{}).forEach(d=>{
+    if(d<s.from||d>s.to)return;
+    const r=S.cmeals[d];if(!r)return;
+    const b=+r.breakfast||0,l=+r.lunch||0,dn=+r.dinner||0;
+    if(b+l+dn<=0)return;
+    const key=String(r.restaurant||'').trim();
+    const e=map[key]||(map[key]={name:key,days:0,b:0,l:0,d:0,amount:0});
+    e.days++;e.b+=b;e.l+=l;e.d+=dn;
+    e.amount+=b*(+pr.breakfast||0)+l*(+pr.lunch||0)+dn*(+pr.dinner||0);
+  });
+  const rows=Object.keys(map).map(k=>map[k]).filter(x=>x.days>0)
+    .sort((a,b)=>b.amount-a.amount||(a.name?0:1)-(b.name?0:1));
+  if(rows.length===1&&rows[0].name)return {name:rows[0].name,rows:null};
+  if(rows.length<=1)return {name:'',rows:null};
+  return {name:'',rows:rows};
+}
 function openInvoice(id){
   const s=(S.settlements||[]).filter(x=>x&&x.id===id)[0];
   if(!s){toast(L('الفاتورة مش موجودة','Invoice not found'));return}
@@ -804,22 +844,33 @@ function openInvoice(id){
     const q=cnt[r[0]],p=+pr[r[0]]||0;
     body+='<tr><td>'+r[1]+'</td><td class="n">'+q+'</td><td class="n">'+fmtMoney(p)+'</td><td class="n">'+fmtMoney(q*p)+'</td></tr>';
   });
-  const compName=L('شركة تطوير المباني الجاهزة الصناعية','ICON');
-  const compSub=L('ICON','شركة تطوير المباني الجاهزة الصناعية');
+  const compName=L('شركة تطوير المباني الجاهزة الصناعية','شركة تطوير المباني الجاهزة الصناعية');
+  const compSub=L('ICON','ICON');
+  const rest=invRestaurants(s);
+  let dist='';
+  if(rest.rows){
+    const none=rest.rows.some(r=>!r.name);
+    dist='<h2 class="isubh">'+L('التوزيع على المطاعم','By restaurant')+'</h2>'+
+      '<table><thead><tr><th>'+L('المطعم','Restaurant')+'</th><th class="n">'+L('الأيام','Days')+'</th><th class="n">'+L('الوجبات','Meals')+'</th><th class="n">'+L('المبلغ','Amount')+'</th></tr></thead><tbody>'+
+      rest.rows.map(r=>'<tr><td>'+esc(r.name||L('بدون مطعم','No restaurant'))+'</td><td class="n">'+r.days+'</td><td class="n">'+(r.b+r.l+r.d)+'</td><td class="n">'+fmtMoney(r.amount)+'</td></tr>').join('')+
+      '</tbody></table>'+
+      (none?'<p class="rnote">'+L('أيام في الفترة من غير اسم مطعم مسجل، اتحسبت بسعر الوجبات زي باقي الأيام.','Some days in this period have no restaurant recorded; they are counted at the same meal prices.')+'</p>':'');
+  }
   $('#invoice').innerHTML=
     '<div class="ihead"><div class="ibrand">'+
       '<img class="ilogo" alt="ICON" src="'+LOGO+'">'+
       '<div class="iname"><strong>'+esc(compName)+'</strong><span>'+esc(compSub)+'</span></div>'+
     '</div></div>'+
-    (s.restaurant?'<div class="irest"><span>'+L('المطعم: ','Restaurant: ')+'</span>'+esc(s.restaurant)+'</div>':'')+
+    (rest.name?'<div class="isupp"><span>'+L('المطعم','Restaurant')+'</span><strong>'+esc(rest.name)+'</strong></div>':'')+
     '<h1 class="ititle">'+L('فاتورة سداد وجبات','Meals settlement invoice')+'</h1>'+
     '<div class="imeta">'+
       '<div><span>'+L('رقم الفاتورة','Invoice no.')+'</span><b>'+invRef(s)+'</b></div>'+
       '<div><span>'+L('تاريخ الإصدار','Issued')+'</span>'+fmtWhen(s.paidAt)+'</div>'+
-      '<div><span>'+L('الفترة','Period')+'</span>'+fmtDay(s.from)+' — '+fmtDay(s.to)+'</div>'+
     '</div>'+
+    '<div class="iperiod"><span>'+L('الفترة','Period')+'</span>'+fmtDay(s.from)+' — '+fmtDay(s.to)+'</div>'+
     '<div class="ipaid"><span>'+L('تم السداد بإجمالي ','Paid in total ')+'<b>'+fmtMoney(s.amount)+' '+CUR()+'</b></span>'+
       '<small>'+esc(kindLbl)+' · '+(+s.days||0)+' '+L('أيام','days')+'</small></div>'+
+    dist+
     '<table><thead><tr><th>'+L('البيان','Item')+'</th><th class="n">'+L('العدد','Qty')+'</th><th class="n">'+L('سعر الوحدة','Unit price')+'</th><th class="n">'+L('الإجمالي','Total')+'</th></tr></thead><tbody>'+body+
     '<tr class="tot"><td colspan="3">'+L('الإجمالي المستحق','Total due')+'</td><td class="n">'+fmtMoney(s.amount)+' '+CUR()+'</td></tr></tbody></table>'+
     '<div class="ifoot"><span>'+L('تم السداد بواسطة: ','Paid by: ')+esc(s.paidBy||'')+'</span>'+
@@ -840,7 +891,7 @@ function renderCounts(){
       '<div class="lbl"><span class="ic">'+SVG[o.k]+'</span><span>'+L(o.n,o.en)+'</span></div>'+
       '<div class="ctl">'+
         '<button class="rd" data-k="'+o.k+'" data-d="-1"'+(lk?' disabled':'')+' aria-label="'+L('أنقص ','Decrease ')+L(o.n,o.en)+'">−</button>'+
-        '<span class="val" id="v-'+o.k+'">'+v+'</span>'+
+        '<input class="val" id="v-'+o.k+'" type="number" inputmode="numeric" pattern="[0-9]*" min="0" step="1" value="'+v+'"'+(lk?' disabled':'')+' aria-label="'+L('عدد ','Count ')+L(o.n,o.en)+'">'+
         '<button class="rd plus" data-k="'+o.k+'" data-d="1"'+(lk?' disabled':'')+' aria-label="'+L('زود ','Increase ')+L(o.n,o.en)+'">+</button>'+
       '</div>'+line+'</div>';
   }).join('');
@@ -849,7 +900,8 @@ function renderCounts(){
 function paint(){
   const r=rec(S.date);
   K.forEach(o=>{
-    const el=document.getElementById('v-'+o.k);if(el)el.textContent=+r[o.k]||0;
+    const el=document.getElementById('v-'+o.k);
+    if(el){if(el.tagName==='INPUT'){if(document.activeElement!==el)el.value=+r[o.k]||0}else el.textContent=+r[o.k]||0}
     const cp=document.getElementById('c-'+o.k);if(cp)cp.textContent=fmtMoney((+r[o.k]||0)*(+S.prices[o.k]||0))+' '+CUR();
   });
   $('#totalVal').textContent=(+r.breakfast||0)+(+r.lunch||0)+(+r.dinner||0);
@@ -898,7 +950,7 @@ function renderC(){
       '<div class="lbl"><span class="ic">'+SVG[o.k]+'</span><span>'+L(o.n,o.en)+'</span></div>'+
       '<div class="ctl">'+
         '<button class="rd" data-c="1" data-k="'+o.k+'" data-d="-1"'+(lk?' disabled':'')+' aria-label="'+L('أنقص ','Decrease ')+L(o.n,o.en)+'">−</button>'+
-        '<span class="val" id="cv-'+o.k+'">'+v+'</span>'+
+        '<input class="val" id="cv-'+o.k+'" type="number" inputmode="numeric" pattern="[0-9]*" min="0" step="1" value="'+v+'"'+(lk?' disabled':'')+' aria-label="'+L('عدد ','Count ')+L(o.n,o.en)+'">'+
         '<button class="rd plus" data-c="1" data-k="'+o.k+'" data-d="1"'+(lk?' disabled':'')+' aria-label="'+L('زود ','Increase ')+L(o.n,o.en)+'">+</button>'+
       '</div>'+line+'</div>';
   }).join('');
@@ -907,7 +959,8 @@ function renderC(){
 function paintC(){
   const r=crec(S.date);
   K.forEach(o=>{
-    const el=document.getElementById('cv-'+o.k);if(el)el.textContent=+r[o.k]||0;
+    const el=document.getElementById('cv-'+o.k);
+    if(el){if(el.tagName==='INPUT'){if(document.activeElement!==el)el.value=+r[o.k]||0}else el.textContent=+r[o.k]||0}
     const cp=document.getElementById('cc-'+o.k);if(cp)cp.textContent=fmtMoney((+r[o.k]||0)*(+S.cprices[o.k]||0))+' '+CUR();
   });
   const tv=document.getElementById('cTotalVal');
@@ -1024,6 +1077,44 @@ function bump(k,d){
   paint();
   wq=wq.then(()=>DB.collection('meals').doc(doc.date).set(doc)).catch(()=>{toast(L('تعذر الحفظ، جرب تاني','Could not save, try again'))});
 }
+
+
+/* ---------- typed counts (Dec 6) ---------- */
+let saveT={};
+function queueSave(kind,doc){
+  clearTimeout(saveT[kind]);
+  saveT[kind]=setTimeout(()=>{
+    if(!S.user||!DB)return;
+    wq=wq.then(()=>DB.collection(kind==='staff'?'meals':'cmeals').doc(doc.date).set(doc))
+          .catch(()=>toast(L('تعذر الحفظ، جرب تاني','Could not save, try again')));
+  },700);
+}
+function setCount(kind,k,raw){
+  if(!S.user||!DB)return;
+  if(dayLocked(kind,S.date)){toast(lockMsg(kind,S.date));renderApp();return}
+  const v=Math.max(0,Math.floor(+raw||0));
+  const cur=kind==='staff'?rec(S.date):crec(S.date);
+  const doc=Object.assign(kind==='staff'?{date:S.date,breakfast:0,lunch:0,dinner:0}:{date:S.date,restaurant:'',breakfast:0,lunch:0,dinner:0},cur);
+  doc[k]=v;doc.updatedBy=S.user.u;doc.updatedAt=new Date().toISOString();
+  if(kind==='staff')S.meals[S.date]=doc;else S.cmeals[S.date]=doc;
+  if(kind==='staff')paint();else paintC();
+  queueSave(kind,doc);
+}
+document.addEventListener('input',e=>{
+  const el=e.target.closest&&e.target.closest('input.val');
+  if(!el)return;
+  const kind=el.id.indexOf('cv-')===0?'contractor':'staff';
+  const k=el.id.replace(/^cv-/,'').replace(/^v-/,'');
+  setCount(kind,k,el.value);
+});
+document.addEventListener('blur',e=>{
+  const el=e.target.closest&&e.target.closest('input.val');
+  if(!el)return;
+  const kind=el.id.indexOf('cv-')===0?'contractor':'staff';
+  const k=el.id.replace(/^cv-/,'').replace(/^v-/,'');
+  const cur=kind==='staff'?rec(S.date):crec(S.date);
+  el.value=Math.max(0,Math.floor(+cur[k]||0));
+},true);
 
 document.addEventListener('click',async e=>{
   const lb=e.target.closest('.langbtn');

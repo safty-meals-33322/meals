@@ -45,7 +45,8 @@ button{font:inherit}
 .note{background:color-mix(in srgb,var(--bad) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--bad) 35%,var(--line));color:var(--ink);border-radius:10px;padding:10px 12px;font-size:13px;margin:0 0 14px}
 
 /* ---------- header ---------- */
-.head{background:linear-gradient(135deg,#0b1f3a,#14305c);color:#fff;border-radius:16px;padding:14px 16px;margin-bottom:14px;border-bottom:3px solid var(--gold)}
+.head{background:linear-gradient(135deg,#0b1f3a,#14305c);color:#fff;border-radius:16px;padding:14px 16px 18px;margin-bottom:16px;border-bottom:0;position:relative;overflow:hidden}
+.head:after{content:"";position:absolute;inset-inline:0;bottom:0;height:5px;background:linear-gradient(to left,#c2332b 0 34%,#123a68 34% 100%)}
 .head .top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .head .brand{display:flex;align-items:center;gap:10px;min-width:0}
 .head .logo{height:40px;width:auto;background:#fff;border-radius:9px;padding:4px 7px;display:block;flex:none}
@@ -121,9 +122,25 @@ button{font:inherit}
 [dir=ltr] .hhead,[dir=ltr] .hrow{grid-template-columns:1fr 68px 68px 68px}
 [dir=ltr] .hhead span{font-size:10.5px}
 .hbtns{display:flex;gap:6px;flex:0 0 auto}
-.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;background:color-mix(in srgb,var(--line) 35%,var(--surface));border:1px solid var(--line);border-radius:12px;padding:4px;margin:0 0 12px}
-.tab{border:0;background:none;color:var(--muted);font-family:var(--font-head);font-weight:800;font-size:13px;padding:9px 4px;border-radius:9px;cursor:pointer;line-height:1.3}
-.tab.on{background:var(--surface);color:var(--accent);box-shadow:0 1px 3px rgba(15,28,43,.14)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;background:none;border:0;padding:0;margin:0 0 14px}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;min-height:74px;
+  padding:11px 5px 9px;border:1px solid #e8d5d3;border-bottom:4px solid #c2332b;border-radius:13px;
+  background:linear-gradient(#fdf7f6,#f6e8e6);color:#0b1f3a;font-family:var(--font-head);font-weight:800;font-size:12.5px;
+  line-height:1.25;cursor:pointer;text-align:center;
+  box-shadow:0 3px 0 rgba(194,51,43,.30),0 9px 16px rgba(15,28,43,.10);
+  transition:transform .08s ease,box-shadow .08s ease,background .12s ease}
+.tab svg{width:23px;height:23px;stroke:#0b1f3a;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tab .tlab{display:block}
+.tab.on{background:#c2332b;border-color:#a82a23;border-bottom-color:#8d211b;color:#fff;
+  transform:translateY(3px);box-shadow:0 0 0 rgba(0,0,0,0),0 5px 12px rgba(194,51,43,.34)}
+.tab.on svg{stroke:#fff}
+.tab:active{transform:translateY(3px)}
+@media (prefers-color-scheme:dark){
+  .tab{background:linear-gradient(#2a1c1e,#241618);border-color:#4a2a2b;color:#f1e7e6}
+  .tab svg{stroke:#f1e7e6}
+  .tab.on{background:#c2332b;color:#fff}
+  .tab.on svg{stroke:#fff}
+}
 .rest{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
 .rest .field{margin:0}
 .sectlbl{font-size:12.5px;color:var(--muted);margin:2px 0 8px;padding-inline-start:2px}
@@ -283,9 +300,9 @@ button{font:inherit}
     </div>
 
     <div class="tabs">
-      <button class="tab on" data-tab="staff" data-en="Staff">الموظفين</button>
-      <button class="tab" data-tab="contractor" data-en="Contractor meals">وجبات المقاول</button>
-      <button class="tab" data-tab="settle" data-en="Payments">السداد</button>
+      <button class="tab on" data-tab="staff"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.3"/><path d="M5.2 19.4c.7-3.5 3.4-5.6 6.8-5.6s6.1 2.1 6.8 5.6"/></svg><span class="tlab" data-en="Staff">الموظفين</span></button>
+      <button class="tab" data-tab="contractor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5v-.8a8 8 0 0 1 16 0v.8"/><path d="M2.8 16.5h18.4a1 1 0 0 1 1 1v1.2a1 1 0 0 1-1 1H2.8a1 1 0 0 1-1-1v-1.2a1 1 0 0 1 1-1z"/><path d="M9.4 8.9V6.6c0-.7.6-1.3 1.3-1.3h2.6c.7 0 1.3.6 1.3 1.3v2.3"/></svg><span class="tlab" data-en="Contractor meals">وجبات المقاول</span></button>
+      <button class="tab" data-tab="settle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.2c0-1.1.9-2 2-2h13c1.1 0 2 .9 2 2v9.6c0 1.1-.9 2-2 2h-13c-1.1 0-2-.9-2-2z"/><path d="M3.5 10.6h17"/><circle cx="16.6" cy="14.6" r="1.15"/></svg><span class="tlab" data-en="Payments">السداد</span></button>
     </div>
 
     <div id="panelStaff">

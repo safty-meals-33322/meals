@@ -885,7 +885,7 @@ function renderCounts(){
   $('#counters').innerHTML=K.map(o=>{
     const v=+r[o.k]||0,p=+S.prices[o.k]||0;
     const line=p>0
-      ? '<div class="cline"><span>'+fmtMoney(p)+' '+CUR()+' × '+v+'</span><span class="cv" id="c-'+o.k+'">'+fmtMoney(p*v)+' '+CUR()+'</span></div>'
+      ? '<div class="cline"><span id="m-'+o.k+'">'+fmtMoney(p)+' '+CUR()+' × '+v+'</span><span class="cv" id="c-'+o.k+'">'+fmtMoney(p*v)+' '+CUR()+'</span></div>'
       : '<div class="cline"><span class="warn">'+(isAdmin()?L('السعر مش متحدد — اضبط السعر','Price not set — set it'):L('السعر مش متحدد','Price not set'))+'</span></div>';
     return '<div class="cnt'+(lk?' lock':'')+'" style="--c:'+o.c+'">'+
       '<div class="lbl"><span class="ic">'+SVG[o.k]+'</span><span>'+L(o.n,o.en)+'</span></div>'+
@@ -903,6 +903,7 @@ function paint(){
     const el=document.getElementById('v-'+o.k);
     if(el){if(el.tagName==='INPUT'){if(document.activeElement!==el)el.value=+r[o.k]||0}else el.textContent=+r[o.k]||0}
     const cp=document.getElementById('c-'+o.k);if(cp)cp.textContent=fmtMoney((+r[o.k]||0)*(+S.prices[o.k]||0))+' '+CUR();
+    const ml=document.getElementById('m-'+o.k);if(ml)ml.textContent=fmtMoney(+S.prices[o.k]||0)+' '+CUR()+' × '+(+r[o.k]||0);
   });
   $('#totalVal').textContent=(+r.breakfast||0)+(+r.lunch||0)+(+r.dinner||0);
   $('#costVal').textContent=fmtMoney(dayCost(r));
@@ -944,7 +945,7 @@ function renderC(){
   $('#cCounters').innerHTML=K.map(o=>{
     const v=+r[o.k]||0,p=+S.cprices[o.k]||0;
     const line=p>0
-      ? '<div class="cline"><span>'+fmtMoney(p)+' '+CUR()+' × '+v+'</span><span class="cv" id="cc-'+o.k+'">'+fmtMoney(p*v)+' '+CUR()+'</span></div>'
+      ? '<div class="cline"><span id="mc-'+o.k+'">'+fmtMoney(p)+' '+CUR()+' × '+v+'</span><span class="cv" id="cc-'+o.k+'">'+fmtMoney(p*v)+' '+CUR()+'</span></div>'
       : '<div class="cline"><span class="warn">'+(isAdmin()?L('السعر مش متحدد — اضبط السعر','Price not set — set it'):L('السعر مش متحدد','Price not set'))+'</span></div>';
     return '<div class="cnt'+(lk?' lock':'')+'" style="--c:'+o.c+'">'+
       '<div class="lbl"><span class="ic">'+SVG[o.k]+'</span><span>'+L(o.n,o.en)+'</span></div>'+
@@ -962,6 +963,7 @@ function paintC(){
     const el=document.getElementById('cv-'+o.k);
     if(el){if(el.tagName==='INPUT'){if(document.activeElement!==el)el.value=+r[o.k]||0}else el.textContent=+r[o.k]||0}
     const cp=document.getElementById('cc-'+o.k);if(cp)cp.textContent=fmtMoney((+r[o.k]||0)*(+S.cprices[o.k]||0))+' '+CUR();
+    const ml=document.getElementById('mc-'+o.k);if(ml)ml.textContent=fmtMoney(+S.cprices[o.k]||0)+' '+CUR()+' × '+(+r[o.k]||0);
   });
   const tv=document.getElementById('cTotalVal');
   if(tv)tv.textContent=(+r.breakfast||0)+(+r.lunch||0)+(+r.dinner||0);

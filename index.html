@@ -301,6 +301,7 @@ button{font:inherit}
 .rnote{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.7}
 .rwarn{font-size:12.5px;background:color-mix(in srgb,var(--gold) 15%,var(--surface));border:1px solid color-mix(in srgb,var(--gold) 45%,var(--line));border-radius:10px;padding:9px 12px;margin:0 0 10px}
 .rnopay{color:var(--bad);font-weight:700}
+.rhint{font-size:11.5px;color:var(--muted);margin:4px 0 0;line-height:1.6}
 #invoice td.n{white-space:nowrap}
 #invoice tr.tot td.n{font-size:13px}
 #invoice td.nw{white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -473,7 +474,11 @@ button{font:inherit}
             <select id="rpKind"><option value="staff" data-en="Staff">الموظفين</option><option value="contractor" data-en="Contractor">المقاول</option></select></div>
           <div class="field"><label for="rpFrom" data-en="From">من تاريخ</label><input type="date" id="rpFrom"></div>
           <div class="field"><label for="rpTo" data-en="To">إلى تاريخ</label><input type="date" id="rpTo"></div>
-          <div class="field wide" id="rpRestWrap" hidden><label for="rpRest" data-en="Restaurant">المطعم</label><select id="rpRest"></select></div>
+          <div class="field wide" id="rpRestWrap" hidden><label for="rpRest" data-en="Filter by restaurant">تصفية بالمطعم</label><select id="rpRest"></select></div>
+          <div class="field wide"><label for="rpRestLabel" data-en="Restaurant name on the document (optional)">اسم المطعم على المستند (اختياري)</label>
+            <input id="rpRestLabel" type="text" autocomplete="off" placeholder="سيبه فاضي لو مش عايز اسم مطعم على المستند">
+            <p class="rhint" data-en="It appears on the period invoice and statement only. It does not change the restaurant names stored on the days.">بيظهر على فاتورة الفترة والكشف بس، ومش بيغيّر أسماء المطاعم المسجلة في الأيام.</p>
+          </div>
         </div>
         <div class="presets">
           <button class="preset" data-preset="m0" data-en="This month">الشهر الحالي</button>
@@ -1291,7 +1296,7 @@ $('#uAdd').addEventListener('click',async()=>{
 
 
 /* ================= reports (Dec 13) ================= */
-const RP={kind:'staff',from:'',to:'',rest:'',preset:'m0'};
+const RP={kind:'staff',from:'',to:'',rest:'',label:'',preset:'m0'};
 function rpMonthRange(back){
   const d=parseDay(todayStr());
   const a=new Date(d.getFullYear(),d.getMonth()-(back||0),1);
@@ -1308,6 +1313,7 @@ function rpInit(){
   const f=$('#rpFrom');if(f&&document.activeElement!==f)f.value=RP.from;
   const t=$('#rpTo');if(t&&document.activeElement!==t)t.value=RP.to;
   const w=$('#rpRestWrap');if(w)w.hidden=RP.kind!=='contractor';
+  const lb=$('#rpRestLabel');if(lb&&document.activeElement!==lb)lb.value=RP.label||'';
   document.querySelectorAll('.preset').forEach(b=>b.classList.toggle('on',b.dataset.preset===RP.preset));
   fillRpRest();
 }
@@ -1421,7 +1427,8 @@ function rpState(){
   const from=$('#rpFrom')?$('#rpFrom').value:RP.from;
   const to=$('#rpTo')?$('#rpTo').value:RP.to;
   const rest=kind==='contractor'&&$('#rpRest')?$('#rpRest').value:'';
-  return {kind:kind,from:from,to:to,rest:rest};
+  const label=$('#rpRestLabel')?String($('#rpRestLabel').value||'').trim():'';
+  return {kind:kind,from:from,to:to,rest:rest,label:label};
 }
 function rpInvRestaurants(kind,from,to,rest){
   if(rest&&rest!=='__none')return {name:rest,rows:null};
@@ -1450,6 +1457,8 @@ function openPeriodInvoice(){
   const pr=rpPr(st.kind);
   const kindLbl=st.kind==='staff'?L('وجبات الموظفين','Staff meals'):L('وجبات المقاول','Contractor meals');
   const rest=rpInvRestaurants(st.kind,st.from,st.to,st.rest);
+  const typed=st.label||'';
+  if(typed)rest.rows=null;
   let body='';
   [['breakfast',L('فطار','Breakfast'),'b'],['lunch',L('غداء','Lunch'),'l'],['dinner',L('عشاء','Dinner'),'dn']].forEach(r=>{
     const q=T[r[2]],p=+pr[r[0]]||0;
@@ -1464,9 +1473,11 @@ function openPeriodInvoice(){
       '</tbody></table>'+
       (none?'<p class="rnote">'+L('أيام في الفترة من غير اسم مطعم مسجل، اتحسبت بنفس أسعار الوجبات.','Some days in this period have no restaurant recorded; they are counted at the same meal prices.')+'</p>':'');
   }
-  const restLine=(st.kind==='staff')
-    ? '<div class="isupp"><span>'+L('المطعم','Restaurant')+'</span><strong>'+L('يتحدد وقت السداد','Set when you record the payment')+'</strong></div>'
-    : (rest.name?'<div class="isupp"><span>'+L('المطعم','Restaurant')+'</span><strong>'+esc(rest.name)+'</strong></div>':'');
+  const restLine=typed
+    ? '<div class="isupp"><span>'+L('المطعم','Restaurant')+'</span><strong>'+esc(typed)+'</strong></div>'
+    : (st.kind==='staff'
+      ? '<div class="isupp"><span>'+L('المطعم','Restaurant')+'</span><strong>'+L('يتحدد وقت السداد','Set when you record the payment')+'</strong></div>'
+      : (rest.name?'<div class="isupp"><span>'+L('المطعم','Restaurant')+'</span><strong>'+esc(rest.name)+'</strong></div>':''));
   $('#invoice').innerHTML=
     rpDocHead(st.kind)+restLine+
     '<h1 class="ititle">'+L('فاتورة وجبات','Meals invoice')+'</h1>'+
@@ -1499,11 +1510,13 @@ function openPeriodStatement(){
     '<div class="imeta"><div><span>'+L('النوع','Type')+'</span><b>'+esc(kindLbl)+'</b></div>'+
       '<div><span>'+L('تاريخ الإصدار','Issued')+'</span>'+fmtWhen(new Date().toISOString())+'</div></div>'+
     rpPeriodLine(st.from,st.to)+
+    (st.label?'<div class="isupp"><span>'+L('المطعم','Restaurant')+'</span><strong>'+esc(st.label)+'</strong></div>':'')+
     '<div class="ipaid"><span>'+L('إجمالي الفترة ','Period total ')+'<b>'+fmtMoney(T.cost)+' '+CUR()+'</b></span>'+
       '<small>'+D.rows.length+' '+L('يوم','days')+' · '+T.n+' '+L('وجبة','meals')+'</small></div>'+
     '<table><thead><tr><th>'+L('اليوم','Day')+'</th><th class="n">'+L('فطار','B')+'</th><th class="n">'+L('غداء','L')+'</th><th class="n">'+L('عشاء','D')+'</th><th class="n">'+L('إجمالي','Tot')+'</th><th class="n">'+L('المبلغ','Amount')+'</th>'+(st.kind==='contractor'?'<th>'+L('المطعم','Restaurant')+'</th>':'')+'</tr></thead><tbody>'+rows+
     '<tr class="tot"><td colspan="1">'+L('الإجمالي','Total')+'</td><td class="n">'+T.b+'</td><td class="n">'+T.l+'</td><td class="n">'+T.dn+'</td><td class="n">'+T.n+'</td><td class="n">'+fmtMoney(T.cost)+' '+CUR()+'</td>'+(st.kind==='contractor'?'<td></td>':'')+'</tr></tbody></table>'+
-    '<div class="ifoot"><span>'+L('كشف من برنامج الوجبات — الأرقام من الأيام المسجلة فقط.','Statement from the meals program — figures come only from recorded days.')+'</span></div>';
+    '<div class="ifoot"><span>'+L('كشف من برنامج الوجبات — الأرقام من الأيام المسجلة فقط.','Statement from the meals program — figures come only from recorded days.')+'</span>'+
+    (st.label&&st.kind==='contractor'?'<span>'+L('عمود المطعم بيعرض الأسماء المسجلة في أيام الفترة.','The restaurant column shows the names stored on the days.')+'</span>':'')+'</div>';
   $('#invoiceWrap').hidden=false;
   document.body.style.overflow='hidden';
   S.invId=null;
@@ -1512,6 +1525,7 @@ $('#rpKind').addEventListener('change',()=>{RP.kind=$('#rpKind').value;RP.rest='
 $('#rpFrom').addEventListener('change',()=>{RP.from=$('#rpFrom').value;RP.preset='';rpInit();renderReports()});
 $('#rpTo').addEventListener('change',()=>{RP.to=$('#rpTo').value;RP.preset='';rpInit();renderReports()});
 $('#rpRest').addEventListener('change',()=>{RP.rest=$('#rpRest').value;renderReports()});
+$('#rpRestLabel').addEventListener('input',()=>{RP.label=$('#rpRestLabel').value});
 
 </script>
 </body>

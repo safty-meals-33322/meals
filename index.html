@@ -252,6 +252,67 @@ button{font:inherit}
 .cnt input.val:disabled{opacity:.75}
 .sec-head{display:flex;align-items:center;gap:9px;font-family:var(--font-head);font-weight:800;font-size:15.5px;color:var(--accent);margin:4px 0 10px;padding-inline-start:2px}
 .sec-head:before{content:"";width:4px;height:17px;border-radius:2px;background:var(--accent);flex:none}
+
+/* ---------- reports (Dec 13) ---------- */
+.tabs{grid-template-columns:repeat(4,1fr)}
+.tab{font-size:11px;padding:10px 3px 9px;min-height:80px;gap:5px}
+.tab svg{width:20px;height:20px}
+.tab .tlab{font-size:11px;line-height:1.2}
+.rcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.rcard h2{font-size:15px;color:var(--accent);margin:0 0 4px}
+.rcard .hint{font-size:12.5px;color:var(--muted);margin:0 0 10px;line-height:1.7}
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rgrid .field{margin:0}
+.rgrid select,.rgrid input{height:42px;width:100%;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px}
+.rgrid .wide{grid-column:1/-1}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+.preset{border:1px solid var(--line);background:color-mix(in srgb,var(--accent) 7%,var(--surface));color:var(--accent);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+.preset.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:11px 13px}
+.kpi span{display:block;font-size:11.5px;color:var(--muted);margin-bottom:2px}
+.kpi b{font-family:var(--font-head);font-weight:800;font-size:21px;font-variant-numeric:tabular-nums;color:var(--ink);line-height:1.3;display:block}
+.kpi small{font-size:11px;color:var(--muted)}
+.kpi.acc{background:var(--accent);border-color:var(--accent)}
+.kpi.acc span,.kpi.acc small{color:rgba(255,255,255,.85)}
+.kpi.acc b{color:#fff}
+.rtable{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:12px}
+.rtable h2{font-size:14px;padding:10px 13px;border-bottom:1px solid var(--line);color:var(--accent);display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.rtable h2 em{font-style:normal;font-size:11.5px;color:var(--muted);font-family:var(--font-body);font-weight:500}
+.rhead,.rrow{display:grid;grid-template-columns:1fr 34px 34px 34px 40px 70px;gap:4px;align-items:center;padding:8px 12px;font-size:12.5px}
+.rhead{background:color-mix(in srgb,var(--line) 25%,var(--surface));color:var(--muted);font-size:11px}
+.rhead span{text-align:center;font-family:var(--font-head);font-weight:700}
+.rhead span:first-child{text-align:start}
+.rrow{border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.rrow b{text-align:center;font-family:var(--font-head);font-weight:800;font-size:13px}
+.rrow .d{color:var(--muted);font-size:11.5px;line-height:1.35;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+.rrow .d .chip{display:inline-block;font-size:10px;padding:1px 6px;border-radius:6px;font-weight:700;font-family:var(--font-head);margin:0}
+.rrow .d .chip.pd{background:color-mix(in srgb,var(--gold) 30%,transparent);color:#7a5c00}
+.rrow .d .chip.sv{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent)}
+.rrow.br,.rhead.br{grid-template-columns:1fr 64px 78px 88px}
+.rrow .d .rsub{display:block;font-size:10.5px;color:var(--accent);font-weight:600}
+.rrow .n{text-align:center;font-weight:700}
+.rrow .cost{text-align:end;color:var(--accent);font-weight:800}
+.rrow.tot{background:color-mix(in srgb,var(--accent) 9%,var(--surface));border-top:2px solid var(--line)}
+.rrow.tot .d,.rrow.tot b,.rrow.tot .n,.rrow.tot .cost{color:var(--accent);font-weight:800}
+.rscroll{max-height:none;overflow:visible}
+.racts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
+.racts .btn{width:100%}
+.rnote{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.7}
+.rwarn{font-size:12.5px;background:color-mix(in srgb,var(--gold) 15%,var(--surface));border:1px solid color-mix(in srgb,var(--gold) 45%,var(--line));border-radius:10px;padding:9px 12px;margin:0 0 10px}
+.rnopay{color:var(--bad);font-weight:700}
+#invoice td.n{white-space:nowrap}
+#invoice tr.tot td.n{font-size:13px}
+#invoice td.nw{white-space:nowrap;font-variant-numeric:tabular-nums}
+@media (max-width:380px){.rhead,.rrow{grid-template-columns:1fr 30px 30px 30px 34px 62px;padding:8px 9px;font-size:12px}.racts{grid-template-columns:1fr}
+  .rhead{font-size:9.5px}.rhead span{white-space:nowrap}}
+@media print{
+  #login,#app,.no-print,#toast{display:none!important}
+  #invoiceWrap{display:block!important;position:static;inset:auto;background:#fff;padding:0;overflow:visible}
+  #invoice{box-shadow:none;border-radius:0;max-width:none;padding:0}
+  @page{size:A4;margin:14mm}
+}
+
 </style>
 </head>
 <body>
@@ -303,6 +364,7 @@ button{font:inherit}
       <button class="tab on" data-tab="staff"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.3"/><path d="M5.2 19.4c.7-3.5 3.4-5.6 6.8-5.6s6.1 2.1 6.8 5.6"/></svg><span class="tlab" data-en="Staff">الموظفين</span></button>
       <button class="tab" data-tab="contractor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5v-.8a8 8 0 0 1 16 0v.8"/><path d="M2.8 16.5h18.4a1 1 0 0 1 1 1v1.2a1 1 0 0 1-1 1H2.8a1 1 0 0 1-1-1v-1.2a1 1 0 0 1 1-1z"/><path d="M9.4 8.9V6.6c0-.7.6-1.3 1.3-1.3h2.6c.7 0 1.3.6 1.3 1.3v2.3"/></svg><span class="tlab" data-en="Contractor meals">وجبات المقاول</span></button>
       <button class="tab" data-tab="settle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.2c0-1.1.9-2 2-2h13c1.1 0 2 .9 2 2v9.6c0 1.1-.9 2-2 2h-13c-1.1 0-2-.9-2-2z"/><path d="M3.5 10.6h17"/><circle cx="16.6" cy="14.6" r="1.15"/></svg><span class="tlab" data-en="Payments">السداد</span></button>
+      <button class="tab" data-tab="reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 19.4V9.6M9.6 19.4V4.6M15 19.4v-6.8M20.4 19.4V7.2"/><path d="M2.6 19.4h18.8"/></svg><span class="tlab" data-en="Reports">التقارير</span></button>
     </div>
 
     <div id="panelStaff">
@@ -401,6 +463,26 @@ button{font:inherit}
           <div id="settleList"></div>
         </div>
       </div>
+    </div>
+    <div id="panelReports" hidden>
+      <div class="rcard">
+        <h2 data-en="Period report">تقرير فترة</h2>
+        <p class="hint" data-en="Pick the type and the period. The figures come from the days recorded in the program at the current meal prices; nothing is added or estimated.">اختار النوع والفترة. الأرقام من الأيام المسجلة في البرنامج على أسعار الوجبات الحالية، من غير أي إضافة أو تقدير.</p>
+        <div class="rgrid">
+          <div class="field wide"><label for="rpKind" data-en="Type">النوع</label>
+            <select id="rpKind"><option value="staff" data-en="Staff">الموظفين</option><option value="contractor" data-en="Contractor">المقاول</option></select></div>
+          <div class="field"><label for="rpFrom" data-en="From">من تاريخ</label><input type="date" id="rpFrom"></div>
+          <div class="field"><label for="rpTo" data-en="To">إلى تاريخ</label><input type="date" id="rpTo"></div>
+          <div class="field wide" id="rpRestWrap" hidden><label for="rpRest" data-en="Restaurant">المطعم</label><select id="rpRest"></select></div>
+        </div>
+        <div class="presets">
+          <button class="preset" data-preset="m0" data-en="This month">الشهر الحالي</button>
+          <button class="preset" data-preset="m1" data-en="Last month">الشهر السابق</button>
+          <button class="preset" data-preset="d30" data-en="Last 30 days">آخر 30 يوم</button>
+          <button class="preset" data-preset="d7" data-en="Last 7 days">آخر 7 أيام</button>
+        </div>
+      </div>
+      <div id="rpBody"></div>
     </div>
   </div>
 </div>
@@ -515,7 +597,7 @@ function applyData(j,force){
   S.settlements=j.settlements||[];
   S.restaurants=(j.restaurants&&j.restaurants.items)||[];
   if($('#app').hidden)renderApp();
-  else{paint();renderHist();paintC();renderCounts();renderC();renderPrices();updatePriceHint();updateCPriceHint();renderUsers();renderRestaurants();renderSaveBars();renderSettle()}
+  else{paint();renderHist();paintC();renderCounts();renderC();renderPrices();updatePriceHint();updateCPriceHint();renderUsers();renderRestaurants();renderSaveBars();renderSettle();renderReports()}
 }
 async function pull(force){
   if(!TOKEN)return;
@@ -594,7 +676,7 @@ function renderApp(){
   $('#whoAmI').textContent=L('مسجل: ','Signed in: ')+S.user.u;
   $('#dateLabel').textContent=fmtDay(S.date);
   $('#datePick').value=S.date;
-  renderCounts();renderHist();renderUsers();renderRestaurants();renderPrices();updatePriceHint();renderC();renderSaveBars();renderSettle();
+  renderCounts();renderHist();renderUsers();renderRestaurants();renderPrices();updatePriceHint();renderC();renderSaveBars();renderSettle();renderReports();
 }
 /* ================= saved days, settlements, invoice ================= */
 function activeSettles(kind){return (S.settlements||[]).filter(s=>s&&s.kind===kind&&!s.undone)}
@@ -1024,9 +1106,11 @@ function setTab(t){
   $('#panelStaff').hidden=t!=='staff';
   $('#panelContractor').hidden=t!=='contractor';
   $('#panelSettle').hidden=t!=='settle';
+  $('#panelReports').hidden=t!=='reports';
   document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
   if(t==='contractor')renderC();
   if(t==='settle'){renderSettle();defRange($('#stKind').value);renderSettlePreview()}
+  if(t==='reports'){rpInit();renderReports()}
 }
 function renderPrices(){
   $('#priceCard').hidden=!isAdmin();
@@ -1140,6 +1224,10 @@ document.addEventListener('click',async e=>{
   if(lb){setLang(LANG==='en'?'ar':'en');return}
   const tb=e.target.closest('.tab');
   if(tb){setTab(tb.dataset.tab);return}
+  const pr=e.target.closest('.preset');
+  if(pr){rpPreset(pr.dataset.preset);return}
+  const rpa=e.target.closest('[data-rpa]');
+  if(rpa){if(rpa.dataset.rpa==='inv')openPeriodInvoice();else openPeriodStatement();return}
   const b=e.target.closest('.rd');
   if(b){if(b.dataset.c==='1')bumpC(b.dataset.k,+b.dataset.d);else bump(b.dataset.k,+b.dataset.d);return}
   const h=e.target.closest('.hrow');
@@ -1200,6 +1288,230 @@ $('#uAdd').addEventListener('click',async()=>{
     $('#uName').value='';$('#uPass').value='';toast(L('تمت إضافة المستخدم','User added'));
   }catch(e){toast(L('تعذر حفظ المستخدم','Could not save the user'))}
 });
+
+
+/* ================= reports (Dec 13) ================= */
+const RP={kind:'staff',from:'',to:'',rest:'',preset:'m0'};
+function rpMonthRange(back){
+  const d=parseDay(todayStr());
+  const a=new Date(d.getFullYear(),d.getMonth()-(back||0),1);
+  const end=dayStr(new Date(a.getFullYear(),a.getMonth()+1,0));
+  const from=dayStr(a);
+  let to=end;
+  const today=todayStr();
+  if(!back&&today<to)to=today;
+  return {from:from,to:to};
+}
+function rpInit(){
+  if(!RP.from||!RP.to){const r=rpMonthRange(0);RP.from=r.from;RP.to=r.to}
+  const k=$('#rpKind');if(k)k.value=RP.kind;
+  const f=$('#rpFrom');if(f&&document.activeElement!==f)f.value=RP.from;
+  const t=$('#rpTo');if(t&&document.activeElement!==t)t.value=RP.to;
+  const w=$('#rpRestWrap');if(w)w.hidden=RP.kind!=='contractor';
+  document.querySelectorAll('.preset').forEach(b=>b.classList.toggle('on',b.dataset.preset===RP.preset));
+  fillRpRest();
+}
+function fillRpRest(){
+  const el=$('#rpRest');if(!el)return;
+  if(document.activeElement===el)return;
+  const list=(S.restaurants||[]).map(r=>r.n);
+  const sig=LANG+'|'+list.join('\u0001');
+  if(el.dataset.sig!==sig){
+    el.dataset.sig=sig;
+    el.innerHTML='<option value="">'+L('كل المطاعم','All restaurants')+'</option>'+
+      list.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('')+
+      '<option value="__none">'+L('بدون مطعم','No restaurant')+'</option>';
+  }
+  el.value=RP.rest;
+}
+function rpPreset(p){
+  RP.preset=p;
+  if(p==='m0'){const r=rpMonthRange(0);RP.from=r.from;RP.to=r.to}
+  else if(p==='m1'){const r=rpMonthRange(1);RP.from=r.from;RP.to=r.to}
+  else if(p==='d30'){RP.from=shiftDay(todayStr(),-29);RP.to=todayStr()}
+  else if(p==='d7'){RP.from=shiftDay(todayStr(),-6);RP.to=todayStr()}
+  rpInit();renderReports();
+}
+function rpDays(from,to){const a=[];let d=from,g=0;while(d<=to&&g++<800){a.push(d);d=shiftDay(d,1)}return a}
+function rpRec(kind,d){return kind==='staff'?S.meals[d]:S.cmeals[d]}
+function rpPr(kind){return kind==='staff'?S.prices:S.cprices}
+function rpCost(kind,r){const p=rpPr(kind);return (+r.breakfast||0)*(+p.breakfast||0)+(+r.lunch||0)*(+p.lunch||0)+(+r.dinner||0)*(+p.dinner||0)}
+function rpPriceSet(kind){const p=rpPr(kind);return (+p.breakfast||0)+(+p.lunch||0)+(+p.dinner||0)>0}
+function rpData(kind,from,to,rest){
+  const rows=[];
+  rpDays(from,to).forEach(d=>{
+    const r=rpRec(kind,d);if(!r)return;
+    const b=+r.breakfast||0,l=+r.lunch||0,dn=+r.dinner||0;
+    if(b+l+dn<=0)return;
+    const rn=String(r.restaurant||'').trim();
+    if(kind==='contractor'&&rest){
+      if(rest==='__none'){if(rn)return}else if(rn!==rest)return;
+    }
+    rows.push({d:d,b:b,l:l,dn:dn,n:b+l+dn,cost:rpCost(kind,r),rest:rn,saved:!!r.saved,paid:!!settleFor(kind,d)});
+  });
+  const tot={b:0,l:0,dn:0,n:0,cost:0,paid:0,unpaid:0,paidDays:0,unpaidDays:0};
+  rows.forEach(x=>{
+    tot.b+=x.b;tot.l+=x.l;tot.dn+=x.dn;tot.n+=x.n;tot.cost+=x.cost;
+    if(x.paid){tot.paid+=x.cost;tot.paidDays++}else{tot.unpaid+=x.cost;tot.unpaidDays++}
+  });
+  ['cost','paid','unpaid'].forEach(k=>tot[k]=Math.round(tot[k]*100)/100);
+  return {rows:rows,tot:tot};
+}
+function rpRestSplit(kind,from,to){
+  const map={};
+  rpDays(from,to).forEach(d=>{
+    const r=rpRec(kind,d);if(!r)return;
+    const b=+r.breakfast||0,l=+r.lunch||0,dn=+r.dinner||0;
+    if(b+l+dn<=0)return;
+    const key=String(r.restaurant||'').trim();
+    const e=map[key]||(map[key]={name:key,days:0,b:0,l:0,dn:0,cost:0});
+    e.days++;e.b+=b;e.l+=l;e.dn+=dn;e.cost+=rpCost(kind,r);
+  });
+  return Object.keys(map).map(k=>map[k]).sort((a,b)=>b.cost-a.cost);
+}
+function renderReports(){
+  const box=$('#rpBody');if(!box||!$('#panelReports'))return;
+  if(!S.user)return;
+  if(!RP.from||!RP.to)rpInit();
+  const kind=RP.kind,from=RP.from,to=RP.to,rest=RP.rest;
+  const D=rpData(kind,from,to,rest),T=D.tot;
+  const kindLbl=kind==='staff'?L('وجبات الموظفين','Staff meals'):L('وجبات المقاول','Contractor meals');
+  let h='';
+  if(from>to){box.innerHTML='<div class="rwarn">'+L('تاريخ البداية بعد النهاية.','The start date is after the end date.')+'</div>';return}
+  if(!rpPriceSet(kind)){
+    h+='<div class="rwarn">'+L('أسعار الوجبات لسه متحددةش، فالمبلغ مش هيطلع. اضبط الأسعار من تاب ','Meal prices are not set yet, so the amount stays empty. Set them in the ')+(kind==='staff'?L('الموظفين','Staff'):L('المقاول','Contractor'))+L(' تحت.',' tab below.')+'</div>';
+  }
+  h+='<div class="kpis">'+
+    '<div class="kpi acc"><span>'+L('إجمالي الوجبات','Total meals')+'</span><b>'+T.n+'</b><small>'+kindLbl+'</small></div>'+
+    '<div class="kpi"><span>'+L('الأيام المسجلة','Days recorded')+'</span><b>'+D.rows.length+'</b><small>'+L('من ','of ')+rpDays(from,to).length+' '+L('يوم في الفترة','days in the period')+'</small></div>'+
+    '<div class="kpi"><span>'+L('إجمالي المبلغ','Total amount')+'</span><b>'+fmtMoney(T.cost)+'</b><small>'+CUR()+'</small></div>'+
+    '<div class="kpi"><span>'+L('غير مسدد','Unpaid')+'</span><b class="'+(T.unpaid>0?'rnopay':'')+'">'+fmtMoney(T.unpaid)+'</b><small>'+CUR()+' · '+T.unpaidDays+' '+L('يوم','days')+'</small></div>'+
+  '</div>';
+  const pr=rpPr(kind);
+  h+='<div class="rtable"><h2>'+L('تفصيل الوجبات','Meals breakdown')+'<em>'+fmtShort(from)+' → '+fmtShort(to)+'</em></h2>'+
+    '<div class="rhead br"><span>'+L('النوع','Type')+'</span><span>'+L('عدد','Qty')+'</span><span>'+L('سعر','Price')+'</span><span style="text-align:end">'+L('الإجمالي','Total')+'</span></div>'+
+    K.map(o=>{const q=T[(o.k==='breakfast')?'b':(o.k==='lunch')?'l':'dn'];return '<div class="rrow br"><div class="d">'+L(o.n,o.en)+'</div><b>'+q+'</b><b>'+fmtMoney(+pr[o.k]||0)+'</b><div class="cost">'+fmtMoney(q*(+pr[o.k]||0))+'</div></div>'}).join('')+
+    '<div class="rrow br tot"><div class="d">'+L('الإجمالي','Total')+'</div><b>'+T.n+'</b><span></span><div class="cost">'+fmtMoney(T.cost)+'</div></div></div>';
+  h+='<div class="racts">'+
+    '<button class="btn primary" data-rpa="inv">'+L('فاتورة الفترة','Period invoice')+'</button>'+
+    '<button class="btn" data-rpa="stmt">'+L('كشف الفترة','Period statement')+'</button></div>';
+  if(D.rows.length){
+    h+='<div class="rtable"><h2>'+L('اليوميات','Daily rows')+'<em>'+D.rows.length+' '+L('يوم','days')+'</em></h2><div class="rscroll">'+
+      '<div class="rhead"><span>'+L('اليوم','Day')+'</span><span>'+L('فطار','B')+'</span><span>'+L('غداء','L')+'</span><span>'+L('عشاء','D')+'</span><span>'+L('إجمالي','Tot')+'</span><span style="text-align:end">'+L('المبلغ','Amount')+'</span></div>'+
+      D.rows.map(x=>'<div class="rrow"><div class="d">'+fmtShort(x.d)+(kind==='contractor'&&!rest?'<span class="rsub">'+esc(x.rest||L('بدون مطعم','No restaurant'))+'</span>':'')+chip(kind,x.d)+'</div><b>'+x.b+'</b><b>'+x.l+'</b><b>'+x.dn+'</b><b>'+x.n+'</b><div class="cost">'+fmtMoney(x.cost)+'</div></div>').join('')+
+      '<div class="rrow tot"><div class="d">'+L('الإجمالي','Total')+'</div><b>'+T.b+'</b><b>'+T.l+'</b><b>'+T.dn+'</b><b>'+T.n+'</b><div class="cost">'+fmtMoney(T.cost)+'</div></div></div></div>';
+  }else{
+    h+='<div class="rtable"><div class="empty" style="padding:14px">'+L('مفيش وجبات مسجلة في الفترة دي.','No meals recorded in this period.')+'</div></div>';
+  }
+  if(kind==='contractor'&&!rest){
+    const sp=rpRestSplit(kind,from,to);
+    if(sp.length){
+      h+='<div class="rtable"><h2>'+L('توزيع المطاعم','By restaurant')+'<em>'+sp.length+'</em></h2>'+
+        '<div class="rhead br"><span>'+L('المطعم','Restaurant')+'</span><span>'+L('أيام','Days')+'</span><span>'+L('وجبات','Meals')+'</span><span style="text-align:end">'+L('المبلغ','Amount')+'</span></div>'+
+        sp.map(r=>'<div class="rrow br"><div class="d">'+esc(r.name||L('بدون مطعم','No restaurant'))+'</div><b>'+r.days+'</b><b>'+(r.b+r.l+r.dn)+'</b><div class="cost">'+fmtMoney(r.cost)+'</div></div>').join('')+'</div>';
+    }
+  }
+  h+='<p class="rnote">'+L('الحساب على أسعار الوجبات الحالية في تاب ','Amounts use the current meal prices set in the ')+(kind==='staff'?L('الموظفين','Staff'):L('المقاول','Contractor'))+L('. لو غيّرت السعر، إعادة حساب الفترات القديمة بتتغير معاها.',' tab. If you change a price, older periods recalculate with it.')+'</p>';
+  box.innerHTML=h;
+  rpInit();
+}
+function rpState(){
+  rpInit();
+  const kind=$('#rpKind')?$('#rpKind').value:RP.kind;
+  const from=$('#rpFrom')?$('#rpFrom').value:RP.from;
+  const to=$('#rpTo')?$('#rpTo').value:RP.to;
+  const rest=kind==='contractor'&&$('#rpRest')?$('#rpRest').value:'';
+  return {kind:kind,from:from,to:to,rest:rest};
+}
+function rpInvRestaurants(kind,from,to,rest){
+  if(rest&&rest!=='__none')return {name:rest,rows:null};
+  if(rest==='__none')return {name:'',rows:null};
+  if(kind!=='contractor')return {name:'',rows:null};
+  const sp=rpRestSplit(kind,from,to);
+  if(sp.length===1&&sp[0].name)return {name:sp[0].name,rows:null};
+  if(sp.length<=1)return {name:'',rows:null};
+  return {name:'',rows:sp};
+}
+function rpDocHead(kind){
+  const compName=L('شركة تطوير المباني الجاهزة الصناعية','شركة تطوير المباني الجاهزة الصناعية');
+  return '<div class="ihead"><div class="ibrand">'+
+    '<img class="ilogo" alt="ICON" src="'+LOGO+'">'+
+    '<div class="iname"><strong>'+esc(compName)+'</strong><span>ICON</span></div></div></div>';
+}
+function rpNum(s){const p=String(s).split('-');return p[2]+'/'+p[1]+'/'+p[0]}
+function rpPeriodLine(from,to){
+  return '<div class="iperiod"><span>'+L('الفترة','Period')+'</span>'+fmtDay(from)+' — '+fmtDay(to)+'</div>';
+}
+function openPeriodInvoice(){
+  const st=rpState();
+  if(!st.from||!st.to||st.from>st.to){toast(L('اختار فترة صحيحة','Pick a valid period'));return}
+  const D=rpData(st.kind,st.from,st.to,st.rest),T=D.tot;
+  if(!D.rows.length){toast(L('مفيش وجبات في الفترة دي','No meals in this period'));return}
+  const pr=rpPr(st.kind);
+  const kindLbl=st.kind==='staff'?L('وجبات الموظفين','Staff meals'):L('وجبات المقاول','Contractor meals');
+  const rest=rpInvRestaurants(st.kind,st.from,st.to,st.rest);
+  let body='';
+  [['breakfast',L('فطار','Breakfast'),'b'],['lunch',L('غداء','Lunch'),'l'],['dinner',L('عشاء','Dinner'),'dn']].forEach(r=>{
+    const q=T[r[2]],p=+pr[r[0]]||0;
+    body+='<tr><td>'+r[1]+'</td><td class="n">'+q+'</td><td class="n">'+fmtMoney(p)+'</td><td class="n">'+fmtMoney(q*p)+'</td></tr>';
+  });
+  let dist='';
+  if(rest.rows){
+    const none=rest.rows.some(r=>!r.name);
+    dist='<h2 class="isubh">'+L('التوزيع على المطاعم','By restaurant')+'</h2>'+
+      '<table><thead><tr><th>'+L('المطعم','Restaurant')+'</th><th class="n">'+L('الأيام','Days')+'</th><th class="n">'+L('الوجبات','Meals')+'</th><th class="n">'+L('المبلغ','Amount')+'</th></tr></thead><tbody>'+
+      rest.rows.map(r=>'<tr><td>'+esc(r.name||L('بدون مطعم','No restaurant'))+'</td><td class="n">'+r.days+'</td><td class="n">'+(r.b+r.l+r.dn)+'</td><td class="n">'+fmtMoney(r.cost)+'</td></tr>').join('')+
+      '</tbody></table>'+
+      (none?'<p class="rnote">'+L('أيام في الفترة من غير اسم مطعم مسجل، اتحسبت بنفس أسعار الوجبات.','Some days in this period have no restaurant recorded; they are counted at the same meal prices.')+'</p>':'');
+  }
+  const restLine=(st.kind==='staff')
+    ? '<div class="isupp"><span>'+L('المطعم','Restaurant')+'</span><strong>'+L('يتحدد وقت السداد','Set when you record the payment')+'</strong></div>'
+    : (rest.name?'<div class="isupp"><span>'+L('المطعم','Restaurant')+'</span><strong>'+esc(rest.name)+'</strong></div>':'');
+  $('#invoice').innerHTML=
+    rpDocHead(st.kind)+restLine+
+    '<h1 class="ititle">'+L('فاتورة وجبات','Meals invoice')+'</h1>'+
+    '<div class="imeta">'+
+      '<div><span>'+L('النوع','Type')+'</span><b>'+esc(kindLbl)+'</b></div>'+
+      '<div><span>'+L('تاريخ الإصدار','Issued')+'</span>'+fmtWhen(new Date().toISOString())+'</div>'+
+    '</div>'+
+    rpPeriodLine(st.from,st.to)+
+    '<div class="ipaid"><span>'+L('الإجمالي المستحق ','Total due ')+'<b>'+fmtMoney(T.cost)+' '+CUR()+'</b></span>'+
+      '<small>'+esc(kindLbl)+' · '+D.rows.length+' '+L('يوم','days')+' · '+T.n+' '+L('وجبة','meals')+'</small></div>'+
+    dist+
+    '<table><thead><tr><th>'+L('البيان','Item')+'</th><th class="n">'+L('العدد','Qty')+'</th><th class="n">'+L('سعر الوحدة','Unit price')+'</th><th class="n">'+L('الإجمالي','Total')+'</th></tr></thead><tbody>'+body+
+    '<tr class="tot"><td colspan="3">'+L('الإجمالي المستحق','Total due')+'</td><td class="n">'+fmtMoney(T.cost)+' '+CUR()+'</td></tr></tbody></table>'+
+    '<div class="ifoot"><span>'+L('الحالة: ','Status: ')+L('غير مسدد','Not paid')+'</span>'+
+      '<span>'+L('رقم الفاتورة بيتسجل لما تسجل السداد من تاب السداد.','The invoice number is assigned when you record the payment in the Payments tab.')+'</span></div>';
+  $('#invoiceWrap').hidden=false;
+  document.body.style.overflow='hidden';
+  S.invId=null;
+}
+function openPeriodStatement(){
+  const st=rpState();
+  if(!st.from||!st.to||st.from>st.to){toast(L('اختار فترة صحيحة','Pick a valid period'));return}
+  const D=rpData(st.kind,st.from,st.to,st.rest),T=D.tot;
+  if(!D.rows.length){toast(L('مفيش وجبات في الفترة دي','No meals in this period'));return}
+  const kindLbl=st.kind==='staff'?L('وجبات الموظفين','Staff meals'):L('وجبات المقاول','Contractor meals');
+  const rows=D.rows.map(x=>'<tr><td class="nw">'+rpNum(x.d)+'</td><td class="n">'+x.b+'</td><td class="n">'+x.l+'</td><td class="n">'+x.dn+'</td><td class="n">'+x.n+'</td><td class="n">'+fmtMoney(x.cost)+'</td>'+(st.kind==='contractor'?'<td>'+esc(x.rest||L('بدون مطعم','No restaurant'))+'</td>':'')+'</tr>').join('');
+  $('#invoice').innerHTML=
+    rpDocHead(st.kind)+
+    '<h1 class="ititle">'+L('كشف وجبات فترة','Meals period statement')+'</h1>'+
+    '<div class="imeta"><div><span>'+L('النوع','Type')+'</span><b>'+esc(kindLbl)+'</b></div>'+
+      '<div><span>'+L('تاريخ الإصدار','Issued')+'</span>'+fmtWhen(new Date().toISOString())+'</div></div>'+
+    rpPeriodLine(st.from,st.to)+
+    '<div class="ipaid"><span>'+L('إجمالي الفترة ','Period total ')+'<b>'+fmtMoney(T.cost)+' '+CUR()+'</b></span>'+
+      '<small>'+D.rows.length+' '+L('يوم','days')+' · '+T.n+' '+L('وجبة','meals')+'</small></div>'+
+    '<table><thead><tr><th>'+L('اليوم','Day')+'</th><th class="n">'+L('فطار','B')+'</th><th class="n">'+L('غداء','L')+'</th><th class="n">'+L('عشاء','D')+'</th><th class="n">'+L('إجمالي','Tot')+'</th><th class="n">'+L('المبلغ','Amount')+'</th>'+(st.kind==='contractor'?'<th>'+L('المطعم','Restaurant')+'</th>':'')+'</tr></thead><tbody>'+rows+
+    '<tr class="tot"><td colspan="1">'+L('الإجمالي','Total')+'</td><td class="n">'+T.b+'</td><td class="n">'+T.l+'</td><td class="n">'+T.dn+'</td><td class="n">'+T.n+'</td><td class="n">'+fmtMoney(T.cost)+' '+CUR()+'</td>'+(st.kind==='contractor'?'<td></td>':'')+'</tr></tbody></table>'+
+    '<div class="ifoot"><span>'+L('كشف من برنامج الوجبات — الأرقام من الأيام المسجلة فقط.','Statement from the meals program — figures come only from recorded days.')+'</span></div>';
+  $('#invoiceWrap').hidden=false;
+  document.body.style.overflow='hidden';
+  S.invId=null;
+}
+$('#rpKind').addEventListener('change',()=>{RP.kind=$('#rpKind').value;RP.rest='';rpInit();renderReports()});
+$('#rpFrom').addEventListener('change',()=>{RP.from=$('#rpFrom').value;RP.preset='';rpInit();renderReports()});
+$('#rpTo').addEventListener('change',()=>{RP.to=$('#rpTo').value;RP.preset='';rpInit();renderReports()});
+$('#rpRest').addEventListener('change',()=>{RP.rest=$('#rpRest').value;renderReports()});
 
 </script>
 </body>
